@@ -720,3 +720,73 @@
     padding: 7px 16px;
     font-size: 13.5px;
 }
+
+/* ==========================================================================
+   Dual calendar (dualCalendar prop): second date under each day + preview
+   ========================================================================== */
+.eth-dp-dual .eth-dp-day {
+    flex-direction: column;
+    gap: 1px;
+    line-height: 1.05;
+    height: 40px;
+    border-radius: 10px;
+}
+
+.eth-dp-day-alt {
+    font-size: 9.5px;
+    font-weight: 400;
+    opacity: 0.6;
+}
+
+.eth-dp-day.selected .eth-dp-day-alt {
+    opacity: 0.85;
+}
+
+/* Move today's dot to the corner so it does not collide with the second number */
+.eth-dp-dual .eth-dp-day.is-today:not(.selected)::after {
+    bottom: auto;
+    top: 4px;
+    left: auto;
+    right: 5px;
+    transform: none;
+}
+
+.eth-dp-dual .eth-dp-day.in-range { border-radius: 0; }
+.eth-dp-dual .eth-dp-day.range-start { border-radius: 10px 0 0 10px; }
+.eth-dp-dual .eth-dp-day.range-end { border-radius: 0 10px 10px 0; }
+.eth-dp-dual .eth-dp-day.range-start.range-end { border-radius: 10px; }
+
+.eth-dp-header-alt {
+    font-size: 12px;
+    color: #64748b;
+    margin: -4px 0 8px 8px;
+}
+
+.eth-dp-dual-preview {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 30px;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: var(--eth-dp-text);
+    background: color-mix(in srgb, var(--eth-dp-primary) 8%, transparent);
+    box-sizing: border-box;
+}
+
+.eth-dp-dual-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--eth-dp-primary);
+}
+
+.eth-dp-size-small.eth-dp-dual .eth-dp-day { height: 34px; }
+.eth-dp-size-small .eth-dp-day-alt { font-size: 8.5px; }
+.eth-dp-size-large.eth-dp-dual .eth-dp-day { height: 44px; }
+.eth-dp-size-large .eth-dp-day-alt { font-size: 10.5px; }
+
+.eth-dp-theme-dark .eth-dp-header-alt { color: #94a3b8; }

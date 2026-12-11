@@ -43,10 +43,12 @@
   ],
   "scripts": {
     "build": "tsup",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "preversion": "node scripts/release-changelog.mjs --check",
+    "version": "node scripts/release-changelog.mjs && git add CHANGELOG.md"
   },
   "dependencies": {
-    "amharic-datepicker-utils": "^1.1.1"
+    "amharic-datepicker-utils": "^1.1.2"
   },
   "peerDependencies": {
     "react": ">=18.0.0",

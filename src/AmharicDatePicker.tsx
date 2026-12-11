@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, X } from 'lucide-react';
 import { 
-    ethMonths, 
-    ethDays, 
-    getDaysInMonth, 
+    ethMonths,
+    ethMonthsEn,
+    ethDays,
+    ethDaysEn,
+    type EthTimePeriod,
+    getDaysInMonth,
     getFirstDayOfMonth, 
     toEthiopian, 
     type EthAMPM,
@@ -23,7 +26,8 @@ import {
     compareEthDates,
     isValidEthDate,
     parseEthiopianDate,
-    toGeez
+    toGeez,
+    toGregorianDate
 } from 'amharic-datepicker-utils';
 import './AmharicDatePicker.css';
 
@@ -61,6 +65,66 @@ export interface CustomColors {
     todayIndicator?: string;
 }
 
+/** Override any text the picker shows. Every key is optional; unset keys use the `locale` default. */
+export interface PickerLabels {
+    today?: string;
+    cancel?: string;
+    save?: string;
+    rangeStart?: string;
+    rangeEnd?: string;
+    clear?: string;           // tooltip of the × button
+    openCalendar?: string;    // tooltip of the calendar button
+    previous?: string;        // tooltip of ‹
+    next?: string;            // tooltip of ›
+    dayHalf?: string;         // how the ቀን (day) option is shown in the time selector
+    nightHalf?: string;       // how the ማታ (night) option is shown in the time selector
+    otherCalendar?: string;   // tag in front of the dualCalendar preview, e.g. "Gregorian"
+    months?: readonly string[];   // names for the calendar being shown (13 Ethiopian or 12 Gregorian)
+    weekdays?: readonly string[]; // 7 weekday headers, Sunday first
+    periods?: Partial<Record<EthTimePeriod, string>>; // names for the 8 Ethiopian time periods in the input
+}
+
+type ResolvedText = Required<Omit<PickerLabels, 'months' | 'weekdays' | 'periods'>> & { placeholder: string; todayTitle: string };
+
+const PERIODS_EN: Record<EthTimePeriod, string> = {
+    'እኩለ ሌሊት': 'Midnight',
+    'ሌሊት': 'Late night',
+    'ንጋት': 'Dawn',
+    'ጠዋት': 'Morning',
+    'ከሰዓት': 'Afternoon',
+    'ወደ ማታ': 'Dusk',
+    'ምሽት': 'Evening',
+    'ማታ': 'Night',
+};
+
+const TEXT: Record<'am' | 'en', Omit<ResolvedText, 'otherCalendar'>> = {
+    am: {
+        today: 'ዛሬ', cancel: 'ሰርዝ', save: 'አስቀምጥ', rangeStart: 'መጀመሪያ', rangeEnd: 'መጨረሻ',
+        clear: 'ቀን አጽዳ', openCalendar: 'ቀን ይምረጡ', previous: 'ቀዳሚ', next: 'ቀጣይ',
+        dayHalf: 'ቀን', nightHalf: 'ማታ', placeholder: 'ቀን ይምረጡ', todayTitle: 'ዛሬ',
+    },
+    en: {
+        today: 'Today', cancel: 'Cancel', save: 'Apply', rangeStart: 'Start', rangeEnd: 'End',
+        clear: 'Clear date', openCalendar: 'Pick date', previous: 'Previous', next: 'Next',
+        dayHalf: 'Day', nightHalf: 'Night', placeholder: 'Select date', todayTitle: 'Today',
+    },
+};
+
+/** Text used when no `locale` is given — exactly what earlier versions showed. */
+const legacyText = (isGreg: boolean): Omit<ResolvedText, 'otherCalendar'> => ({
+    ...(isGreg ? TEXT.en : TEXT.am),
+    rangeStart: 'መጀመሪያ / Start',
+    rangeEnd: 'መጨረሻ / End',
+    clear: 'ቀን አጽዳ / Clear date',
+    openCalendar: 'ቀን ይምረጡ / Pick date',
+    previous: 'ቀዳሚ / Previous',
+    next: 'ቀጣይ / Next',
+    dayHalf: 'ቀን',
+    nightHalf: 'ማታ',
+    placeholder: 'ቀን ይምረጡ / Select Date',
+    todayTitle: 'ዛሬ / Today',
+});
+
 export interface AmharicDatePickerProps {
     value?: DatePickerValue;
     startDate?: DatePickerValue;
@@ -94,6 +158,17 @@ export interface AmharicDatePickerProps {
     id?: string;                    // HTML element id
     onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
     onFocus?: (e: React.FocusEvent<HTMLInputElement>) => void;
+
+    // Language & dual calendar
+    dualCalendar?: boolean;         // Also show each day's date in the other calendar, plus a preview line (default: false)
+    locale?: 'am' | 'en';           // Language of names and buttons. Default: Amharic for the Ethiopian calendar, English for Gregorian
+    weekdayNames?: 'english' | 'transliterated'; // With locale 'en': Sun, Mon… or Ehud, Segno… (default: 'english')
+    labels?: PickerLabels;          // Override any individual text
+
+    // Plain Gregorian use
+    valueType?: 'object' | 'date' | 'iso'; // What onChange emits: { year, month, day… } (default), a JS Date, or an ISO string
+    weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6; // First column of the grid: 0 = Sunday (default), 1 = Monday …
+    hourCycle?: 12 | 24;            // Gregorian time selector: 12-hour with AM/PM (default) or 24-hour
 }
 
 type ViewState = 'date' | 'month' | 'year';
@@ -113,7 +188,7 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
         customColors,
         selectsRange = false,
         size = 'medium',
-        placeholder = "ቀን ይምረጡ / Select Date",
+        placeholder,
         allowManualInput = true,
         clearable = false,
         showTodayButton = true,
@@ -129,7 +204,14 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
         name,
         id,
         onBlur,
-        onFocus
+        onFocus,
+        dualCalendar = false,
+        locale,
+        weekdayNames = 'english',
+        labels,
+        valueType = 'object',
+        weekStartsOn = 0,
+        hourCycle = 12
     } = props;
 
     const containerRef = useRef<HTMLDivElement>(null);
@@ -138,7 +220,30 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
 
     const [isOpen, setIsOpen] = useState(false);
     const [popupPosition, setPopupPosition] = useState<'bottom' | 'top'>('bottom');
+    const [peekDate, setPeekDate] = useState<EthDateValue | null>(null);
     const isGreg = calendarType === 'gregorian';
+
+    // ── Language ──────────────────────────────────────────────────────
+    // Without `locale`, keep the original behaviour: Amharic text for the Ethiopian
+    // calendar, English for Gregorian, bilingual tooltips.
+    const lang: 'am' | 'en' = locale ?? (isGreg ? 'en' : 'am');
+    const { months: customMonths, weekdays: customWeekdays, periods: customPeriods, ...customText } = labels || {};
+    const text: ResolvedText = {
+        ...(locale ? TEXT[locale] : legacyText(isGreg)),
+        otherCalendar: isGreg ? (lang === 'en' ? 'Ethiopian' : 'ዓ.ም') : (lang === 'en' ? 'Gregorian' : 'እ.ኤ.አ'),
+        ...Object.fromEntries(Object.entries(customText).filter(([, v]) => v !== undefined)),
+    };
+    // Gregorian months always keep their original names (December, not ዲሴምበር), in every locale.
+    const monthNames: readonly string[] = customMonths ?? (isGreg
+        ? gregMonths
+        : (lang === 'en' ? ethMonthsEn : ethMonths));
+    const otherMonthNames: readonly string[] = isGreg
+        ? (lang === 'en' ? ethMonthsEn : ethMonths)
+        : gregMonths;
+    const weekdayHeaders: readonly string[] = customWeekdays ?? (lang === 'am'
+        ? ethDays.map(d => d.substring(0, 3))
+        : (weekdayNames === 'transliterated' ? ethDaysEn : gregDays).map(d => d.slice(0, 3)));
+    const periodName = (p: EthTimePeriod): string => customPeriods?.[p] ?? (lang === 'en' ? PERIODS_EN[p] : p);
 
     // Conversion helpers between calendars
     const toGregorianValue = (d: EthDateValue): EthDateValue => {
@@ -232,7 +337,12 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
                     return eth;
                 }
             } else {
-                const gDate = new Date(trimmed);
+                // Date-only ISO ("2024-11-06") would be parsed by `Date` as UTC midnight,
+                // i.e. the previous day west of UTC — build it in local time instead.
+                const iso = trimmed.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+                const gDate = iso
+                    ? new Date(parseInt(iso[1], 10), parseInt(iso[2], 10) - 1, parseInt(iso[3], 10))
+                    : new Date(trimmed);
                 if (!isNaN(gDate.getTime())) {
                     const timeObj = toGregorianTime12h(gDate.getHours());
                     return {
@@ -266,8 +376,40 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
         return null;
     };
 
-    const formatOutput = (d: EthDateValue | null): EthDateValue | null => {
+    // With valueType 'iso', strings passed in props are the Gregorian ISO strings onChange emitted,
+    // so read them as such (otherwise Ethiopian mode would read "2026-12-11" as an Ethiopian date).
+    // Text the user types is still read by normalizeDate directly.
+    const normalizeProp = (val: DatePickerValue): EthDateValue | null => {
+        if (valueType === 'iso' && typeof val === 'string') {
+            const m = val.trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+            if (m) return normalizeDate(new Date(+m[1], +m[2] - 1, +m[3], +(m[4] ?? 0), +(m[5] ?? 0)));
+        }
+        return normalizeDate(val);
+    };
+
+    // A selection as a native Date (local time). Uses the time only when showTime is on.
+    const toJsDate = (d: EthDateValue): Date => {
+        const hasTime = showTime && !!d.hour;
+        if (isGreg) {
+            const h24 = hasTime ? toGregorianTime24h(d.hour!, (d.ampm as GregAMPM) || 'AM') : 0;
+            return new Date(d.year, d.month - 1, d.day, h24, hasTime ? d.minute || 0 : 0);
+        }
+        return hasTime
+            ? toGregorianDate({ year: d.year, month: d.month, day: d.day, hour: d.hour, minute: d.minute || 0, ampm: (d.ampm as EthAMPM) || 'ቀን' })
+            : toGregorianDate(d.year, d.month, d.day);
+    };
+
+    const toIsoString = (d: EthDateValue): string => {
+        const j = toJsDate(d);
+        const p = (n: number) => String(n).padStart(2, '0');
+        const date = `${j.getFullYear()}-${p(j.getMonth() + 1)}-${p(j.getDate())}`;
+        return showTime && d.hour ? `${date}T${p(j.getHours())}:${p(j.getMinutes())}` : date;
+    };
+
+    const formatOutput = (d: EthDateValue | null): EthDateValue | Date | string | null => {
         if (!d) return null;
+        if (valueType === 'date') return toJsDate(d);
+        if (valueType === 'iso') return toIsoString(d);
         if (outputFormat === 'gregorian') {
             return isGreg ? d : toGregorianValue(d);
         }
@@ -301,8 +443,8 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
     const todayValue = getTodayValue();
 
     // Min & Max date normalization
-    const minDateVal = normalizeDate(minDate);
-    const maxDateVal = normalizeDate(maxDate);
+    const minDateVal = normalizeProp(minDate);
+    const maxDateVal = normalizeProp(maxDate);
 
     const isDateDisabled = (d: EthDateValue): boolean => {
         if (minDateVal && compareEthDates(d, minDateVal) < 0) return true;
@@ -311,12 +453,12 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
     };
 
     // State initialization
-    const initialDate = normalizeDate(value) || todayValue;
-    const [currentDate, setCurrentDate] = useState<EthDateValue | null>(value !== undefined ? normalizeDate(value) : initialDate);
+    const initialDate = normalizeProp(value) || todayValue;
+    const [currentDate, setCurrentDate] = useState<EthDateValue | null>(value !== undefined ? normalizeProp(value) : initialDate);
     const [tempDate, setTempDate] = useState<EthDateValue | null>(currentDate || initialDate);
     
-    const [currentStartDate, setCurrentStartDate] = useState<EthDateValue | null>(normalizeDate(startDate));
-    const [currentEndDate, setCurrentEndDate] = useState<EthDateValue | null>(normalizeDate(endDate));
+    const [currentStartDate, setCurrentStartDate] = useState<EthDateValue | null>(normalizeProp(startDate));
+    const [currentEndDate, setCurrentEndDate] = useState<EthDateValue | null>(normalizeProp(endDate));
     const [tempStartDate, setTempStartDate] = useState<EthDateValue | null>(currentStartDate);
     const [tempEndDate, setTempEndDate] = useState<EthDateValue | null>(currentEndDate);
     const [hoverDate, setHoverDate] = useState<EthDateValue | null>(null);
@@ -328,17 +470,18 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
     // Single Date Formatter
     const formatSingleDateDisplay = (d: EthDateValue | null | undefined): string => {
         if (!d || !d.year || !d.month || !d.day) return '';
-        const activeMonths = isGreg ? gregMonths : ethMonths;
-        const monthName = activeMonths[d.month - 1] || `${d.month}`;
-        
+        const monthName = monthNames[d.month - 1] || `${d.month}`;
+
         let timeStr = '';
         if (showTime && d.hour) {
             const mm = (d.minute || 0).toString().padStart(2, '0');
             if (isGreg) {
-                timeStr = ` - ${d.hour}:${mm} ${d.ampm || 'AM'}`;
+                timeStr = hourCycle === 24
+                    ? ` - ${String(toGregorianTime24h(d.hour, (d.ampm as GregAMPM) || 'AM')).padStart(2, '0')}:${mm}`
+                    : ` - ${d.hour}:${mm} ${d.ampm || 'AM'}`;
             } else {
                 const greg = toGregorianTime(d.hour, d.minute || 0, (d.ampm as EthAMPM) || 'ቀን');
-                const period = getEthTimePeriod(greg.hour);
+                const period = periodName(getEthTimePeriod(greg.hour));
                 timeStr = ` - ${period} ${d.hour}:${mm}`;
             }
         }
@@ -369,36 +512,55 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
         if (!isUserTypingRef.current) {
             setInputDisplayValue(getFormattedDisplay());
         }
-    }, [currentDate, currentStartDate, currentEndDate, selectsRange, isGreg, showTime]);
+    }, [currentDate, currentStartDate, currentEndDate, selectsRange, isGreg, showTime, lang, weekdayNames, labels]);
+
+    // When calendarType changes, convert the held selection into the new calendar so the
+    // same real-world day stays selected. Re-reading `value` instead would be wrong for a
+    // plain { year, month, day } object, which carries no hint of which calendar it is in.
+    const prevIsGregRef = useRef(isGreg);
+    useEffect(() => {
+        if (prevIsGregRef.current === isGreg) return;
+        prevIsGregRef.current = isGreg;
+        const convert = (d: EthDateValue | null): EthDateValue | null =>
+            d ? (isGreg ? toGregorianValue(d) : toEthiopianValue(d)) : null;
+        setCurrentDate(convert);
+        setTempDate(convert);
+        setCurrentStartDate(convert);
+        setCurrentEndDate(convert);
+        setTempStartDate(convert);
+        setTempEndDate(convert);
+        setViewDate(prev => convert(prev) || prev);
+        setViewState('date');
+    }, [isGreg]);
 
     // External prop synchronization
     useEffect(() => {
         if (value !== undefined) {
-            const norm = normalizeDate(value);
+            const norm = normalizeProp(value);
             setCurrentDate(norm);
             if (norm) {
                 setTempDate(norm);
                 setViewDate(norm);
             }
         }
-    }, [value, isGreg]);
+    }, [value]);
 
     useEffect(() => {
         if (startDate !== undefined) {
-            const norm = normalizeDate(startDate);
+            const norm = normalizeProp(startDate);
             setCurrentStartDate(norm);
             setTempStartDate(norm);
             if (norm) setViewDate(norm);
         }
-    }, [startDate, isGreg]);
+    }, [startDate]);
 
     useEffect(() => {
         if (endDate !== undefined) {
-            const norm = normalizeDate(endDate);
+            const norm = normalizeProp(endDate);
             setCurrentEndDate(norm);
             setTempEndDate(norm);
         }
-    }, [endDate, isGreg]);
+    }, [endDate]);
 
     // Click outside handler
     useEffect(() => {
@@ -414,19 +576,28 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
         };
     }, [isOpen, tempDate, tempStartDate, tempEndDate]);
 
+    // The time selectors show 12 : 00 : first-period for a date with no time yet. Saving commits
+    // what they show, instead of silently dropping the time.
+    const withShownTime = (d: EthDateValue | null): EthDateValue | null =>
+        d && showTime && !d.hour ? { ...d, hour: 12, minute: d.minute ?? 0, ampm: d.ampm || activeAMPMs[0] } : d;
+
     const handleSave = () => {
         if (selectsRange) {
-            setCurrentStartDate(tempStartDate);
-            setCurrentEndDate(tempEndDate);
-            if (onChange) onChange([formatOutput(tempStartDate), formatOutput(tempEndDate)]);
+            const start = withShownTime(tempStartDate);
+            const end = withShownTime(tempEndDate);
+            setCurrentStartDate(start);
+            setCurrentEndDate(end);
+            if (onChange) onChange([formatOutput(start), formatOutput(end)]);
         } else {
-            setCurrentDate(tempDate);
-            if (onChange) onChange(formatOutput(tempDate));
+            const d = withShownTime(tempDate);
+            setCurrentDate(d);
+            if (onChange) onChange(formatOutput(d));
         }
         setIsOpen(false);
     };
 
     const handleCancel = () => {
+        isUserTypingRef.current = false;
         if (selectsRange) {
             setTempStartDate(currentStartDate);
             setTempEndDate(currentEndDate);
@@ -563,12 +734,21 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
     };
 
     const handleTimeChange = (field: 'hour' | 'minute' | 'ampm', val: string | number, target: 'start' | 'end' | 'single' = 'single') => {
+        // The selects show 12 : 00 : first-period when a date has no time yet. Fill those
+        // defaults in, otherwise changing only the minute leaves `hour` unset and the time is dropped.
+        const withTime = (d: EthDateValue): EthDateValue => ({
+            ...d,
+            hour: d.hour || 12,
+            minute: d.minute ?? 0,
+            ampm: d.ampm || activeAMPMs[0],
+            [field]: val,
+        });
         if (target === 'start') {
-            setTempStartDate(prev => prev ? { ...prev, [field]: val } : null);
+            setTempStartDate(prev => prev ? withTime(prev) : null);
         } else if (target === 'end') {
-            setTempEndDate(prev => prev ? { ...prev, [field]: val } : null);
+            setTempEndDate(prev => prev ? withTime(prev) : null);
         } else {
-            setTempDate(prev => ({ ...(prev || initialDate), [field]: val }));
+            setTempDate(prev => withTime(prev || initialDate));
         }
     };
 
@@ -587,7 +767,9 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
         }
 
         if (selectsRange) {
-            const parts = trimmed.split(/[-–—→]/).map(p => p.trim());
+            // Split on the arrow, or on a dash surrounded by spaces, so dashes inside
+            // ISO dates ("2017-01-01 - 2017-01-05") are not treated as separators.
+            const parts = trimmed.split(/\s*→\s*|\s+[-–—]\s+/).map(p => p.trim());
             if (parts.length === 2) {
                 const p1 = normalizeDate(parts[0]);
                 const p2 = normalizeDate(parts[1]);
@@ -624,6 +806,27 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
         }
     };
 
+    // ── Dual calendar helpers ─────────────────────────────────────────
+    // The same day in the calendar that is *not* being shown.
+    const toOtherCalendar = (d: { year: number; month: number; day: number }) =>
+        isGreg ? toEthiopian(d.year, d.month, d.day) : toGregorian(d.year, d.month, d.day);
+
+    const formatOtherDate = (d: EthDateValue): string => {
+        const o = toOtherCalendar(d);
+        return `${otherMonthNames[o.month - 1]} ${o.day}, ${o.year}`;
+    };
+
+    // e.g. "October – November 2024" for the Ethiopian month being viewed.
+    const otherMonthSpan = (): string => {
+        const last = isGreg ? getGregDaysInMonth(viewDate.year, viewDate.month) : getDaysInMonth(viewDate.year, viewDate.month);
+        const a = toOtherCalendar({ year: viewDate.year, month: viewDate.month, day: 1 });
+        const b = toOtherCalendar({ year: viewDate.year, month: viewDate.month, day: last });
+        const name = (o: { month: number }) => otherMonthNames[o.month - 1];
+        if (a.year === b.year && a.month === b.month) return `${name(a)} ${a.year}`;
+        if (a.year === b.year) return `${name(a)} – ${name(b)} ${a.year}`;
+        return `${name(a)} ${a.year} – ${name(b)} ${b.year}`;
+    };
+
     const renderCalendarDays = () => {
         const firstDay = isGreg ? getGregFirstDayOfMonth(viewDate.year, viewDate.month) : getFirstDayOfMonth(viewDate.year, viewDate.month);
         const daysInMonth = isGreg ? getGregDaysInMonth(viewDate.year, viewDate.month) : getDaysInMonth(viewDate.year, viewDate.month);
@@ -638,7 +841,9 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
         }
         const prevMonthDays = isGreg ? getGregDaysInMonth(prevYear, prevMonth) : getDaysInMonth(prevYear, prevMonth);
         
-        for (let i = firstDay - 1; i >= 0; i--) {
+        // Number of filler cells before day 1, counted from the weekStartsOn column.
+        const leading = (firstDay - weekStartsOn + 7) % 7;
+        for (let i = leading - 1; i >= 0; i--) {
             days.push(<div key={`prev-${i}`} className="eth-dp-day empty">{prevMonthDays - i}</div>);
         }
 
@@ -673,18 +878,32 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
             if (isDisabled) classes += ' is-disabled';
 
             const displayDayNumber = (!isGreg && useGeez) ? toGeez(day) : day;
+            let altDayNumber: string | number | null = null;
+            if (dualCalendar) {
+                const other = toOtherCalendar(currentD);
+                // useGeez applies to Ethiopian numbers, which are the "other" ones in Gregorian mode.
+                altDayNumber = isGreg && useGeez ? toGeez(other.day) : other.day;
+            }
 
             days.push(
                 <button
                     key={day}
                     onClick={() => !isDisabled && handleDateSelect(day)}
-                    onMouseEnter={() => selectsRange && !tempEndDate && setHoverDate(currentD)}
+                    onMouseEnter={() => {
+                        if (selectsRange && !tempEndDate) setHoverDate(currentD);
+                        if (dualCalendar) setPeekDate(currentD);
+                    }}
                     className={classes}
                     type="button"
                     disabled={isDisabled}
-                    title={isToday ? "ዛሬ / Today" : undefined}
+                    title={isToday ? text.todayTitle : undefined}
                 >
-                    {displayDayNumber}
+                    {dualCalendar ? (
+                        <>
+                            <span className="eth-dp-day-num">{displayDayNumber}</span>
+                            <span className="eth-dp-day-alt">{altDayNumber}</span>
+                        </>
+                    ) : displayDayNumber}
                 </button>
             );
         }
@@ -699,7 +918,7 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
     };
 
     const renderMonths = () => {
-        const monthsList = isGreg ? gregMonths : ethMonths;
+        const monthsList = monthNames;
         return (
             <div className="eth-dp-grid-3">
                 {monthsList.map((monthName, i) => {
@@ -749,9 +968,11 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
         );
     };
 
-    const activeMonths = isGreg ? gregMonths : ethMonths;
-    const activeDays = isGreg ? gregDays : ethDays;
+    const activeMonths = monthNames;
     const activeAMPMs = isGreg ? gregAMPMs : ethAMPMs;
+    // What the period selector shows; the stored value stays 'ቀን' / 'ማታ' / 'AM' / 'PM'.
+    const ampmLabel = (p: string) => (p === 'ቀን' ? text.dayHalf : p === 'ማታ' ? text.nightHalf : p);
+    const previewDate = peekDate ?? (selectsRange ? (tempEndDate ?? tempStartDate) : tempDate);
 
     const hasValue = selectsRange 
         ? Boolean(currentStartDate || currentEndDate)
@@ -778,6 +999,68 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
         ...(customColors?.inputFocusBorder ? { '--eth-dp-input-focus-border': customColors.inputFocusBorder } : {}),
         ...(customColors?.todayIndicator ? { '--eth-dp-today-indicator': customColors.todayIndicator } : {}),
     } as React.CSSProperties;
+
+    // Hour : minute : period selectors for one date. With hourCycle 24 (Gregorian only) a single
+    // 00–23 hour select replaces hour + AM/PM; the value is still stored as 12h + ampm.
+    const use24h = isGreg && hourCycle === 24;
+    const pad2 = (n: number) => n.toString().padStart(2, '0');
+    const renderTimeInputs = (d: EthDateValue | null, target: 'single' | 'start' | 'end', isDisabled: boolean) => {
+        const ampm = (d?.ampm as string) || activeAMPMs[0];
+        return (
+            <div className={`eth-dp-time-inputs${target === 'single' ? '' : ' range-inputs'}`}>
+                {use24h ? (
+                    <select
+                        className="eth-dp-select"
+                        value={toGregorianTime24h(d?.hour || 12, ampm as GregAMPM)}
+                        onChange={(e) => {
+                            const t = toGregorianTime12h(parseInt(e.target.value));
+                            handleTimeChange('hour', t.hour, target);
+                            handleTimeChange('ampm', t.ampm, target);
+                        }}
+                        disabled={isDisabled}
+                    >
+                        {Array.from({ length: 24 }, (_, i) => i).map(h => (
+                            <option key={h} value={h}>{pad2(h)}</option>
+                        ))}
+                    </select>
+                ) : (
+                    <select
+                        className="eth-dp-select"
+                        value={d?.hour || 12}
+                        onChange={(e) => handleTimeChange('hour', parseInt(e.target.value), target)}
+                        disabled={isDisabled}
+                    >
+                        {Array.from({ length: 12 }, (_, i) => i + 1).map(h => (
+                            <option key={h} value={h}>{pad2(h)}</option>
+                        ))}
+                    </select>
+                )}
+                <span className="eth-dp-time-colon">:</span>
+                <select
+                    className="eth-dp-select"
+                    value={d?.minute || 0}
+                    onChange={(e) => handleTimeChange('minute', parseInt(e.target.value), target)}
+                    disabled={isDisabled}
+                >
+                    {Array.from({ length: 60 }, (_, i) => i).map(m => (
+                        <option key={m} value={m}>{pad2(m)}</option>
+                    ))}
+                </select>
+                {!use24h && (
+                    <select
+                        className="eth-dp-select"
+                        value={ampm}
+                        onChange={(e) => handleTimeChange('ampm', e.target.value, target)}
+                        disabled={isDisabled}
+                    >
+                        {activeAMPMs.map(p => (
+                            <option key={p} value={p}>{ampmLabel(p)}</option>
+                        ))}
+                    </select>
+                )}
+            </div>
+        );
+    };
 
     const togglePopup = () => {
         if (disabled) return;
@@ -813,7 +1096,7 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
 
     return (
         <div 
-            className={`eth-dp-container eth-dp-theme-${theme} eth-dp-size-${size} ${disabled ? 'is-disabled' : ''} ${className}`} 
+            className={`eth-dp-container eth-dp-theme-${theme} eth-dp-size-${size} ${dualCalendar ? 'eth-dp-dual' : ''} ${disabled ? 'is-disabled' : ''} ${className}`} 
             ref={containerRef}
             style={Object.keys(customStyles).length > 0 ? customStyles : undefined}
         >
@@ -826,7 +1109,7 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
                     readOnly={!allowManualInput || readOnly || disabled}
                     disabled={disabled}
                     className={`eth-dp-input ${inputClassName}`}
-                    placeholder={placeholder}
+                    placeholder={placeholder ?? text.placeholder}
                     value={inputDisplayValue}
                     onChange={(e) => {
                         if (allowManualInput && !readOnly && !disabled) {
@@ -838,7 +1121,9 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
                         onFocus?.(e);
                     }}
                     onBlur={(e) => {
-                        if (allowManualInput && !readOnly && !disabled) {
+                        // Only re-parse when the user actually typed. Otherwise every blur
+                        // (e.g. clicking into the popup) re-emitted the current value through onChange.
+                        if (allowManualInput && !readOnly && !disabled && isUserTypingRef.current) {
                             commitManualInput(inputDisplayValue);
                         }
                         onBlur?.(e);
@@ -846,7 +1131,7 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
                     onKeyDown={(e) => {
                         if (e.key === 'Enter') {
                             e.preventDefault();
-                            if (allowManualInput && !readOnly && !disabled) {
+                            if (allowManualInput && !readOnly && !disabled && isUserTypingRef.current) {
                                 commitManualInput(inputDisplayValue);
                             }
                             setIsOpen(false);
@@ -867,7 +1152,7 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
                             type="button" 
                             className="eth-dp-clear-btn" 
                             onClick={handleClear} 
-                            title="ቀን አጽዳ / Clear date"
+                            title={text.clear}
                         >
                             <X size={15} />
                         </button>
@@ -879,7 +1164,7 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
                             className="eth-dp-calendar-btn" 
                             onClick={togglePopup}
                             disabled={disabled}
-                            title="ቀን ይምረጡ / Pick date"
+                            title={text.openCalendar}
                         >
                             <CalendarIcon size={16} />
                         </button>
@@ -937,10 +1222,10 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
                         </div>
 
                         <div className="eth-dp-header-right">
-                            <button type="button" onClick={handlePrevious} className="eth-dp-icon-btn" title="ቀዳሚ / Previous">
+                            <button type="button" onClick={handlePrevious} className="eth-dp-icon-btn" title={text.previous}>
                                 <ChevronLeft size={18} strokeWidth={2.2} />
                             </button>
-                            <button type="button" onClick={handleNext} className="eth-dp-icon-btn" title="ቀጣይ / Next">
+                            <button type="button" onClick={handleNext} className="eth-dp-icon-btn" title={text.next}>
                                 <ChevronRight size={18} strokeWidth={2.2} />
                             </button>
                         </div>
@@ -949,14 +1234,27 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
                     <div className="eth-dp-body">
                         {viewState === 'date' && (
                             <>
+                                {dualCalendar && (
+                                    <div className="eth-dp-header-alt">{otherMonthSpan()}</div>
+                                )}
                                 <div className="eth-dp-weekdays">
-                                    {activeDays.map(day => (
-                                        <div key={day} className="eth-dp-weekday">{day.substring(0, 3)}</div>
+                                    {[...weekdayHeaders.slice(weekStartsOn), ...weekdayHeaders.slice(0, weekStartsOn)].map((day, i) => (
+                                        <div key={i} className="eth-dp-weekday">{day}</div>
                                     ))}
                                 </div>
-                                <div className="eth-dp-days-grid">
+                                <div className="eth-dp-days-grid" onMouseLeave={() => setPeekDate(null)}>
                                     {renderCalendarDays()}
                                 </div>
+                                {dualCalendar && (
+                                    <div className="eth-dp-dual-preview" aria-live="polite">
+                                        {previewDate ? (
+                                            <>
+                                                <span className="eth-dp-dual-tag">{text.otherCalendar}</span>
+                                                <span>{formatOtherDate(previewDate)}</span>
+                                            </>
+                                        ) : <span>&nbsp;</span>}
+                                    </div>
+                                )}
                             </>
                         )}
 
@@ -967,109 +1265,16 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
                     {showTime && viewState === 'date' && (
                         <div className="eth-dp-time-section">
                             {!selectsRange ? (
-                                <div className="eth-dp-time-inputs">
-                                    <select 
-                                        className="eth-dp-select"
-                                        value={tempDate?.hour || 12} 
-                                        onChange={(e) => handleTimeChange('hour', parseInt(e.target.value))}
-                                    >
-                                        {Array.from({length: 12}, (_, i) => i + 1).map(h => (
-                                            <option key={h} value={h}>{h.toString().padStart(2, '0')}</option>
-                                        ))}
-                                    </select>
-                                    <span className="eth-dp-time-colon">:</span>
-                                    <select 
-                                        className="eth-dp-select"
-                                        value={tempDate?.minute || 0} 
-                                        onChange={(e) => handleTimeChange('minute', parseInt(e.target.value))}
-                                    >
-                                        {Array.from({length: 60}, (_, i) => i).map(m => (
-                                            <option key={m} value={m}>{m.toString().padStart(2, '0')}</option>
-                                        ))}
-                                    </select>
-                                    <select 
-                                        className="eth-dp-select"
-                                        value={tempDate?.ampm || activeAMPMs[0]} 
-                                        onChange={(e) => handleTimeChange('ampm', e.target.value)}
-                                    >
-                                        {activeAMPMs.map(p => (
-                                            <option key={p} value={p}>{p}</option>
-                                        ))}
-                                    </select>
-                                </div>
+                                renderTimeInputs(tempDate, 'single', false)
                             ) : (
                                 <div className="eth-dp-range-time-wrapper">
                                     <div className="eth-dp-range-time-row">
-                                        <span className="eth-dp-range-time-label">መጀመሪያ / Start</span>
-                                        <div className="eth-dp-time-inputs range-inputs">
-                                            <select 
-                                                className="eth-dp-select"
-                                                value={tempStartDate?.hour || 12} 
-                                                onChange={(e) => handleTimeChange('hour', parseInt(e.target.value), 'start')}
-                                                disabled={!tempStartDate}
-                                            >
-                                                {Array.from({length: 12}, (_, i) => i + 1).map(h => (
-                                                    <option key={h} value={h}>{h.toString().padStart(2, '0')}</option>
-                                                ))}
-                                            </select>
-                                            <span className="eth-dp-time-colon">:</span>
-                                            <select 
-                                                className="eth-dp-select"
-                                                value={tempStartDate?.minute || 0} 
-                                                onChange={(e) => handleTimeChange('minute', parseInt(e.target.value), 'start')}
-                                                disabled={!tempStartDate}
-                                            >
-                                                {Array.from({length: 60}, (_, i) => i).map(m => (
-                                                    <option key={m} value={m}>{m.toString().padStart(2, '0')}</option>
-                                                ))}
-                                            </select>
-                                            <select 
-                                                className="eth-dp-select"
-                                                value={tempStartDate?.ampm || activeAMPMs[0]} 
-                                                onChange={(e) => handleTimeChange('ampm', e.target.value, 'start')}
-                                                disabled={!tempStartDate}
-                                            >
-                                                {activeAMPMs.map(p => (
-                                                    <option key={p} value={p}>{p}</option>
-                                                ))}
-                                            </select>
-                                        </div>
+                                        <span className="eth-dp-range-time-label">{text.rangeStart}</span>
+                                        {renderTimeInputs(tempStartDate, 'start', !tempStartDate)}
                                     </div>
                                     <div className="eth-dp-range-time-row">
-                                        <span className="eth-dp-range-time-label">መጨረሻ / End</span>
-                                        <div className="eth-dp-time-inputs range-inputs">
-                                            <select 
-                                                className="eth-dp-select"
-                                                value={tempEndDate?.hour || 12} 
-                                                onChange={(e) => handleTimeChange('hour', parseInt(e.target.value), 'end')}
-                                                disabled={!tempEndDate}
-                                            >
-                                                {Array.from({length: 12}, (_, i) => i + 1).map(h => (
-                                                    <option key={h} value={h}>{h.toString().padStart(2, '0')}</option>
-                                                ))}
-                                            </select>
-                                            <span className="eth-dp-time-colon">:</span>
-                                            <select 
-                                                className="eth-dp-select"
-                                                value={tempEndDate?.minute || 0} 
-                                                onChange={(e) => handleTimeChange('minute', parseInt(e.target.value), 'end')}
-                                                disabled={!tempEndDate}
-                                            >
-                                                {Array.from({length: 60}, (_, i) => i).map(m => (
-                                                    <option key={m} value={m}>{m.toString().padStart(2, '0')}</option>
-                                                ))}
-                                            </select>
-                                            <select 
-                                                className="eth-dp-select"
-                                                value={tempEndDate?.ampm || activeAMPMs[0]} 
-                                                onChange={(e) => handleTimeChange('ampm', e.target.value, 'end')}
-                                                disabled={!tempEndDate}
-                                            >
-                                                {activeAMPMs.map(p => (
-                                                    <option key={p} value={p}>{p}</option>
-                                                ))}
-                                            </select>
-                                        </div>
+                                        <span className="eth-dp-range-time-label">{text.rangeEnd}</span>
+                                        {renderTimeInputs(tempEndDate, 'end', !tempEndDate)}
                                     </div>
                                 </div>
                             )}
@@ -1084,7 +1289,7 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
                                     className="eth-dp-today-btn" 
                                     onClick={handleJumpToToday}
                                 >
-                                    {!isGreg ? "ዛሬ" : "Today"}
+                                    {text.today}
                                 </button>
                             )}
                         </div>
@@ -1092,10 +1297,10 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
                         {showActions && (
                             <div className="eth-dp-actions-right">
                                 <button type="button" className="eth-dp-cancel-btn" onClick={handleCancel}>
-                                    {!isGreg ? "ሰርዝ" : "Cancel"}
+                                    {text.cancel}
                                 </button>
                                 <button type="button" className="eth-dp-save-btn" onClick={handleSave}>
-                                    {!isGreg ? "አስቀምጥ" : "Apply"}
+                                    {text.save}
                                 </button>
                             </div>
                         )}

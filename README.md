@@ -166,7 +166,58 @@ Switch between Ethiopian (Amharic) and Gregorian calendars on the fly:
 />
 ```
 
-### 8. Dark Mode & Custom Colors
+### 8. Gregorian Preview (`dualCalendar`)
+Show the Gregorian date of every Ethiopian day right in the grid, plus a preview of the full date for the hovered or selected day. In Gregorian mode it shows Ethiopian dates instead:
+
+```tsx
+<AmharicDatePicker
+  value={date}
+  onChange={setDate}
+  dualCalendar
+/>
+```
+
+### 9. English Names & Custom Text (`locale`, `labels`)
+For users who don't read Amharic, `locale="en"` shows Ethiopian months in Latin letters (`Meskerem`, `Tikimt` …), English weekdays and English buttons (`Today`, `Cancel`, `Apply`). Values are the same in every language.
+
+```tsx
+<AmharicDatePicker
+  value={date}
+  onChange={setDate}
+  locale="en"
+  weekdayNames="transliterated" // Ehud, Segno … instead of Sun, Mon …
+/>
+
+// Or replace any single text, in any language:
+<AmharicDatePicker
+  locale="en"
+  labels={{ today: "Aujourd'hui", cancel: 'Annuler', save: 'Valider' }}
+/>
+```
+
+`PickerLabels` keys: `today`, `cancel`, `save`, `rangeStart`, `rangeEnd`, `dayHalf`, `nightHalf`, `months`, `weekdays`, `periods`, `otherCalendar`, `clear`, `openCalendar`, `previous`, `next`.
+
+### 10. As a Plain Gregorian Date Picker
+No second date picker is needed for Gregorian dates. Use English text, JS `Date` values, Monday-first weeks and a 24-hour clock:
+
+```tsx
+const [date, setDate] = useState<Date | null>(new Date());
+
+<AmharicDatePicker
+  calendarType="gregorian"
+  locale="en"
+  valueType="date"   // or "iso" for 'YYYY-MM-DD' strings
+  weekStartsOn={1}
+  showTime
+  hourCycle={24}
+  value={date}
+  onChange={setDate}
+/>
+```
+
+`valueType="date"` also works with the Ethiopian calendar: users see Ethiopian dates and your app receives a normal `Date`.
+
+### 11. Dark Mode & Custom Colors
 Supports modern Dark Mode out of the box and full custom theme tokens:
 
 ```tsx
@@ -187,7 +238,7 @@ Supports modern Dark Mode out of the box and full custom theme tokens:
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `value` | `DatePickerValue` | `today` | The currently selected date (`EthDateValue`, `Date`, string, or `null`) |
+| `value` | `DatePickerValue` | — | The selected date (`EthDateValue`, `Date`, string, or `null` for empty). If omitted, the picker manages its own state and starts on today |
 | `onChange` | `(value: any) => void` | — | Callback when date or time is selected or changed |
 | `allowManualInput` | `boolean` | `true` | Allows typing dates directly into the input field |
 | `clearable` | `boolean` | `false` | Shows a clear (`×`) button when a date is selected |
@@ -198,7 +249,7 @@ Supports modern Dark Mode out of the box and full custom theme tokens:
 | `maxDate` | `DatePickerValue` | `undefined` | Disables dates after this date |
 | `placeholder` | `string` | `"ቀን ይምረጡ / Select Date"` | Placeholder text for input |
 | `calendarType` | `'ethiopian' \| 'gregorian'` | `'ethiopian'` | Calendar system used by the UI |
-| `outputFormat` | `'ethiopian' \| 'gregorian'` | `undefined` | Forces emitted `onChange` value to convert to this format |
+| `outputFormat` | `'ethiopian' \| 'gregorian'` | `undefined` | Calendar that `onChange` emits and `value` is read in, regardless of `calendarType`. Without it, values are in whichever calendar is showing |
 | `showTime` | `boolean` | `false` | Whether to show the time picker section |
 | `showActions` | `boolean` | `true` | Show or hide the Save / Cancel action bar |
 | `selectsRange` | `boolean` | `false` | Enable date range selection mode |
@@ -213,6 +264,16 @@ Supports modern Dark Mode out of the box and full custom theme tokens:
 | `className` | `string` | `""` | Custom CSS class on container wrapper |
 | `inputClassName` | `string` | `""` | Custom CSS class on input field |
 | `popupClassName` | `string` | `""` | Custom CSS class on dropdown popup |
+| `name` | `string` | — | `name` attribute of the inner `<input>` (for native forms) |
+| `id` | `string` | — | `id` of the inner `<input>` (for `<label htmlFor>`) |
+| `onFocus` / `onBlur` | `(e: React.FocusEvent<HTMLInputElement>) => void` | — | Input focus events |
+| `dualCalendar` | `boolean` | `false` | Also show each day's date in the other calendar, with a preview of the full date |
+| `locale` | `'am' \| 'en'` | Amharic for Ethiopian, English for Gregorian | Language of month and weekday names, buttons and time-of-day names |
+| `weekdayNames` | `'english' \| 'transliterated'` | `'english'` | With `locale="en"`: `Sun, Mon …` or `Ehud, Segno …` |
+| `labels` | `PickerLabels` | — | Override any single text (see below) |
+| `valueType` | `'object' \| 'date' \| 'iso'` | `'object'` | What `onChange` returns: an object, a JS `Date`, or an ISO string. `value` and the other date props accept the same type |
+| `weekStartsOn` | `0`–`6` | `0` (Sunday) | First day of the week in the grid, e.g. `1` for Monday |
+| `hourCycle` | `12 \| 24` | `12` | 24-hour time selector in Gregorian mode |
 
 ---
 
