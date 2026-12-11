@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, X } from 'lucide-react';
+import type { PickerTheme } from './themes';
 import { 
     ethMonths,
     ethMonthsEn,
@@ -134,7 +135,7 @@ export interface AmharicDatePickerProps {
     showActions?: boolean;
     calendarType?: 'ethiopian' | 'gregorian';
     outputFormat?: 'ethiopian' | 'gregorian';
-    theme?: 'light' | 'dark';
+    theme?: PickerTheme;            // 'light' (default), 'dark' or one of the named themes (see PICKER_THEMES)
     primaryColor?: string;
     customColors?: CustomColors;
     selectsRange?: boolean;

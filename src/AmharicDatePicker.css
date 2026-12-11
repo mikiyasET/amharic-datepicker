@@ -11,22 +11,27 @@
     --eth-dp-selected-hover-text: #ffffff;
     --eth-dp-disabled-text: #cbd5e1;
     --eth-dp-month-header: #111827;
-    --eth-dp-save-bg: var(--eth-dp-primary, #0b7077);
     --eth-dp-save-text: #ffffff;
     --eth-dp-cancel-bg: #ffffff;
     --eth-dp-cancel-text: #4b5563;
     --eth-dp-today-bg: transparent;
+    --eth-dp-input-bg: #ffffff;
+    --eth-dp-input-border: #e2e8f0;
+}
+
+/* Colors derived from the primary color live on the container, next to the
+   inline style that primaryColor sets, so they follow it. */
+.eth-dp-container {
+    --eth-dp-save-bg: var(--eth-dp-primary, #0b7077);
     --eth-dp-today-text: var(--eth-dp-primary, #0b7077);
     --eth-dp-in-range-bg: color-mix(in srgb, var(--eth-dp-primary, #0b7077) 16%, transparent);
     --eth-dp-today-indicator: var(--eth-dp-primary, #0b7077);
-    --eth-dp-input-bg: #ffffff;
-    --eth-dp-input-border: #e2e8f0;
     --eth-dp-input-focus-border: var(--eth-dp-primary, #0b7077);
 }
 
 .eth-dp-container {
     position: relative;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Noto Sans Ethiopic", Helvetica, Arial, sans-serif;
+    font-family: var(--eth-dp-font, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Noto Sans Ethiopic", Helvetica, Arial, sans-serif);
     display: inline-block;
     width: 100%;
     max-width: 320px;
@@ -55,8 +60,8 @@
     font-family: inherit;
     color: var(--eth-dp-text);
     background-color: var(--eth-dp-input-bg);
-    border: 1px solid var(--eth-dp-input-border);
-    border-radius: 8px;
+    border: var(--eth-dp-input-border-width, 1px) solid var(--eth-dp-input-border);
+    border-radius: var(--eth-dp-input-radius, 8px);
     transition: all 0.18s ease-in-out;
     box-sizing: border-box;
     outline: none;
@@ -124,11 +129,11 @@
     top: calc(100% + 8px);
     left: 0;
     width: 320px;
-    background-color: #ffffff;
+    background: var(--eth-dp-popup-bg, #ffffff);
     color: var(--eth-dp-text);
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    border: var(--eth-dp-popup-border-width, 1px) solid var(--eth-dp-popup-border, #e2e8f0);
+    border-radius: var(--eth-dp-popup-radius, 12px);
+    box-shadow: var(--eth-dp-popup-shadow, 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04));
     z-index: 1000;
     box-sizing: border-box;
     display: flex;
@@ -156,7 +161,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 14px 16px 10px 16px;
-    background-color: #ffffff;
+    background: var(--eth-dp-header-bg, transparent);
 }
 
 .eth-dp-header-left {
@@ -171,7 +176,7 @@
     border-radius: 6px;
     padding: 4px 8px;
     font-size: 15px;
-    font-weight: 600;
+    font-weight: var(--eth-dp-header-weight, 600);
     font-family: inherit;
     color: var(--eth-dp-month-header);
     cursor: pointer;
@@ -179,13 +184,13 @@
 }
 
 .eth-dp-header-pill:hover {
-    background-color: #f1f5f9;
-    color: var(--eth-dp-primary);
+    background-color: var(--eth-dp-pill-hover-bg, #f1f5f9);
+    color: var(--eth-dp-pill-hover-text, var(--eth-dp-primary));
 }
 
 .eth-dp-header-range {
     font-size: 15px;
-    font-weight: 600;
+    font-weight: var(--eth-dp-header-weight, 600);
     color: var(--eth-dp-month-header);
     padding: 4px 8px;
 }
@@ -200,7 +205,7 @@
     background: transparent;
     border: none;
     cursor: pointer;
-    color: #475569;
+    color: var(--eth-dp-icon, #475569);
     padding: 6px;
     border-radius: 50%;
     display: inline-flex;
@@ -210,8 +215,8 @@
 }
 
 .eth-dp-icon-btn:hover {
-    background-color: #f1f5f9;
-    color: #0f172a;
+    background-color: var(--eth-dp-pill-hover-bg, #f1f5f9);
+    color: var(--eth-dp-icon-hover, #0f172a);
 }
 
 /* --------------------------------------------------------------------------
@@ -228,11 +233,12 @@
 }
 
 .eth-dp-weekday {
-    color: #64748b;
+    color: var(--eth-dp-weekday, #64748b);
     font-size: 12px;
     font-weight: 600;
     text-align: center;
-    letter-spacing: 0.02em;
+    letter-spacing: var(--eth-dp-weekday-spacing, 0.02em);
+    text-transform: var(--eth-dp-weekday-transform, none);
 }
 
 .eth-dp-days-grid {
@@ -251,7 +257,7 @@
     width: 36px;
     height: 36px;
     margin: 0 auto;
-    border-radius: 50%;
+    border-radius: var(--eth-dp-day-radius, 50%);
     background: transparent;
     border: none;
     font-size: 14px;
@@ -282,7 +288,7 @@
     background-color: var(--eth-dp-primary) !important;
     color: var(--eth-dp-selected-text) !important;
     font-weight: 600;
-    box-shadow: 0 2px 6px color-mix(in srgb, var(--eth-dp-primary) 35%, transparent);
+    box-shadow: var(--eth-dp-selected-shadow, 0 2px 6px color-mix(in srgb, var(--eth-dp-primary) 35%, transparent));
 }
 
 .eth-dp-day.selected:hover {
@@ -320,7 +326,7 @@
 }
 
 .eth-dp-day.range-start.range-end {
-    border-radius: 50%;
+    border-radius: var(--eth-dp-day-radius, 50%);
 }
 
 /* --------------------------------------------------------------------------
@@ -338,7 +344,7 @@
     background: transparent;
     border: none;
     padding: 12px 4px;
-    border-radius: 8px;
+    border-radius: var(--eth-dp-grid-radius, 8px);
     font-size: 13.5px;
     font-family: inherit;
     font-weight: 500;
@@ -363,11 +369,11 @@
    Time Section
    -------------------------------------------------------------------------- */
 .eth-dp-time-section {
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid var(--eth-dp-time-border, #f1f5f9);
     padding: 12px 16px;
     display: flex;
     align-items: center;
-    background-color: #fafafa;
+    background: var(--eth-dp-time-bg, #fafafa);
 }
 
 .eth-dp-time-inputs {
@@ -378,18 +384,18 @@
 
 .eth-dp-time-colon {
     font-weight: 700;
-    color: #475569;
+    color: var(--eth-dp-muted, #475569);
     font-size: 14px;
 }
 
 .eth-dp-select {
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
+    border: 1px solid var(--eth-dp-select-border, #cbd5e1);
+    border-radius: var(--eth-dp-btn-radius, 6px);
     padding: 5px 22px 5px 8px;
     font-size: 13.5px;
     font-family: inherit;
     color: var(--eth-dp-text);
-    background-color: #ffffff;
+    background-color: var(--eth-dp-select-bg, #ffffff);
     outline: none;
     cursor: pointer;
     appearance: none;
@@ -422,15 +428,15 @@
 .eth-dp-range-time-label {
     font-size: 12.5px;
     font-weight: 500;
-    color: #475569;
+    color: var(--eth-dp-muted, #475569);
 }
 
 /* --------------------------------------------------------------------------
    Actions Footer (Today, Cancel, Save)
    -------------------------------------------------------------------------- */
 .eth-dp-actions {
-    background-color: #f8fafc;
-    border-top: 1px solid #e2e8f0;
+    background: var(--eth-dp-actions-bg, #f8fafc);
+    border-top: var(--eth-dp-divider-width, 1px) solid var(--eth-dp-divider, #e2e8f0);
     padding: 10px 14px;
     display: flex;
     justify-content: space-between;
@@ -453,7 +459,7 @@
     border: 1px solid transparent;
     color: var(--eth-dp-today-text);
     padding: 6px 12px;
-    border-radius: 6px;
+    border-radius: var(--eth-dp-btn-radius, 6px);
     font-size: 13px;
     font-family: inherit;
     font-weight: 600;
@@ -467,10 +473,10 @@
 
 .eth-dp-cancel-btn {
     background-color: var(--eth-dp-cancel-bg);
-    border: 1px solid #cbd5e1;
+    border: var(--eth-dp-btn-border-width, 1px) solid var(--eth-dp-cancel-border, #cbd5e1);
     color: var(--eth-dp-cancel-text);
     padding: 6px 14px;
-    border-radius: 6px;
+    border-radius: var(--eth-dp-btn-radius, 6px);
     font-size: 13px;
     font-family: inherit;
     font-weight: 500;
@@ -479,21 +485,21 @@
 }
 
 .eth-dp-cancel-btn:hover {
-    background-color: #f1f5f9;
+    background-color: var(--eth-dp-pill-hover-bg, #f1f5f9);
 }
 
 .eth-dp-save-btn {
     background-color: var(--eth-dp-save-bg);
-    border: 1px solid var(--eth-dp-save-bg);
+    border: var(--eth-dp-btn-border-width, 1px) solid var(--eth-dp-save-border, var(--eth-dp-save-bg));
     color: var(--eth-dp-save-text);
     padding: 6px 16px;
-    border-radius: 6px;
+    border-radius: var(--eth-dp-btn-radius, 6px);
     font-size: 13px;
     font-family: inherit;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s ease;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--eth-dp-btn-shadow, 0 1px 2px rgba(0, 0, 0, 0.05));
 }
 
 .eth-dp-save-btn:hover {
@@ -729,7 +735,7 @@
     gap: 1px;
     line-height: 1.05;
     height: 40px;
-    border-radius: 10px;
+    border-radius: var(--eth-dp-dual-day-radius, 10px);
 }
 
 .eth-dp-day-alt {
@@ -752,13 +758,13 @@
 }
 
 .eth-dp-dual .eth-dp-day.in-range { border-radius: 0; }
-.eth-dp-dual .eth-dp-day.range-start { border-radius: 10px 0 0 10px; }
-.eth-dp-dual .eth-dp-day.range-end { border-radius: 0 10px 10px 0; }
-.eth-dp-dual .eth-dp-day.range-start.range-end { border-radius: 10px; }
+.eth-dp-dual .eth-dp-day.range-start { border-radius: var(--eth-dp-dual-day-radius, 10px) 0 0 var(--eth-dp-dual-day-radius, 10px); }
+.eth-dp-dual .eth-dp-day.range-end { border-radius: 0 var(--eth-dp-dual-day-radius, 10px) var(--eth-dp-dual-day-radius, 10px) 0; }
+.eth-dp-dual .eth-dp-day.range-start.range-end { border-radius: var(--eth-dp-dual-day-radius, 10px); }
 
 .eth-dp-header-alt {
     font-size: 12px;
-    color: #64748b;
+    color: var(--eth-dp-weekday, #64748b);
     margin: -4px 0 8px 8px;
 }
 
@@ -769,7 +775,7 @@
     min-height: 30px;
     margin-top: 8px;
     padding: 6px 10px;
-    border-radius: 8px;
+    border-radius: var(--eth-dp-grid-radius, 8px);
     font-size: 12.5px;
     color: var(--eth-dp-text);
     background: color-mix(in srgb, var(--eth-dp-primary) 8%, transparent);
@@ -790,3 +796,478 @@
 .eth-dp-size-large .eth-dp-day-alt { font-size: 10.5px; }
 
 .eth-dp-theme-dark .eth-dp-header-alt { color: #94a3b8; }
+
+/* ==========================================================================
+   Named themes. Each one changes shape, type and shadows as well as color.
+   They set the same --eth-dp-* variables, so primaryColor and customColors
+   still override them. 'light' (ነባሪ) and 'dark' are the original looks.
+   ========================================================================== */
+
+/* Shared: a colored header band (abay, abeba, kebero) */
+.eth-dp-theme-abay .eth-dp-header,
+.eth-dp-theme-abeba .eth-dp-header,
+.eth-dp-theme-kebero .eth-dp-header {
+    padding-bottom: 12px;
+    margin-bottom: 10px;
+}
+
+/* Shared: today shown as a ring around the day (abay, lelit, tibeb, abeba) */
+.eth-dp-theme-abay .eth-dp-day.is-today:not(.selected)::after,
+.eth-dp-theme-lelit .eth-dp-day.is-today:not(.selected)::after,
+.eth-dp-theme-tibeb .eth-dp-day.is-today:not(.selected)::after,
+.eth-dp-theme-abeba .eth-dp-day.is-today:not(.selected)::after {
+    inset: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: auto;
+    transform: none;
+    background: transparent;
+    border: 1.5px solid var(--eth-dp-today-indicator);
+    border-radius: inherit;
+    box-sizing: border-box;
+}
+
+/* Shared: today shown as a short bar under the number (meskel, kebero, kelal, fidel) */
+.eth-dp-theme-meskel .eth-dp-day.is-today:not(.selected)::after,
+.eth-dp-theme-kebero .eth-dp-day.is-today:not(.selected)::after,
+.eth-dp-theme-kelal .eth-dp-day.is-today:not(.selected)::after,
+.eth-dp-theme-fidel .eth-dp-day.is-today:not(.selected)::after {
+    width: 14px;
+    height: 2px;
+    border-radius: 2px;
+}
+
+/* --- ዓባይ abay: the Blue Nile. Deep-blue gradient header, round days, soft depth --- */
+.eth-dp-theme-abay {
+    --eth-dp-primary: #1d4ed8;
+    --eth-dp-text: #0f172a;
+    --eth-dp-hover-bg: #eff6ff;
+    --eth-dp-hover-text: #1e3a8a;
+    --eth-dp-month-header: #ffffff;
+    --eth-dp-input-border: #bfdbfe;
+    --eth-dp-input-radius: 12px;
+    --eth-dp-popup-radius: 18px;
+    --eth-dp-popup-border: #dbeafe;
+    --eth-dp-popup-shadow: 0 24px 48px -12px rgba(30, 64, 175, 0.35);
+    --eth-dp-header-bg: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0ea5e9 100%);
+    --eth-dp-pill-hover-bg: rgba(255, 255, 255, 0.18);
+    --eth-dp-pill-hover-text: #ffffff;
+    --eth-dp-icon: #dbeafe;
+    --eth-dp-icon-hover: #ffffff;
+    --eth-dp-weekday: #3b82f6;
+    --eth-dp-btn-radius: 999px;
+    --eth-dp-grid-radius: 999px;
+    --eth-dp-actions-bg: #f8fbff;
+    --eth-dp-divider: #e0ecff;
+    --eth-dp-time-bg: #f8fbff;
+    --eth-dp-time-border: #e0ecff;
+    --eth-dp-select-border: #bfdbfe;
+    --eth-dp-cancel-border: #bfdbfe;
+}
+.eth-dp-theme-abay .eth-dp-cancel-btn:hover { background-color: #eff6ff; }
+.eth-dp-theme-abay .eth-dp-save-btn { background-image: linear-gradient(135deg, color-mix(in srgb, var(--eth-dp-save-bg) 70%, #000), var(--eth-dp-save-bg)); }
+
+/* --- መስቀል meskel: the golden Meskel daisy (Adey Abeba). Warm cream, soft squares --- */
+.eth-dp-theme-meskel {
+    --eth-dp-primary: #f59e0b;
+    --eth-dp-text: #451a03;
+    --eth-dp-selected-text: #451a03;
+    --eth-dp-selected-hover-text: #451a03;
+    --eth-dp-save-text: #451a03;
+    --eth-dp-today-text: #b45309;
+    --eth-dp-today-indicator: #d97706;
+    --eth-dp-hover-bg: #fef3c7;
+    --eth-dp-hover-text: #78350f;
+    --eth-dp-month-header: #78350f;
+    --eth-dp-disabled-text: #e7d3a8;
+    --eth-dp-input-bg: #fffbeb;
+    --eth-dp-input-border: #fcd34d;
+    --eth-dp-input-radius: 12px;
+    --eth-dp-popup-bg: #fffbeb;
+    --eth-dp-popup-border: #fde68a;
+    --eth-dp-popup-radius: 20px;
+    --eth-dp-popup-shadow: 0 18px 40px -12px rgba(180, 83, 9, 0.35);
+    --eth-dp-day-radius: 12px;
+    --eth-dp-pill-hover-bg: #fef3c7;
+    --eth-dp-pill-hover-text: #b45309;
+    --eth-dp-icon: #b45309;
+    --eth-dp-icon-hover: #78350f;
+    --eth-dp-weekday: #d97706;
+    --eth-dp-muted: #92400e;
+    --eth-dp-btn-radius: 10px;
+    --eth-dp-grid-radius: 12px;
+    --eth-dp-selected-shadow: 0 3px 10px rgba(245, 158, 11, 0.45);
+    --eth-dp-actions-bg: #fef3c7;
+    --eth-dp-divider: #fde68a;
+    --eth-dp-time-bg: #fef9e7;
+    --eth-dp-time-border: #fde68a;
+    --eth-dp-select-bg: #fffbeb;
+    --eth-dp-select-border: #fcd34d;
+    --eth-dp-cancel-bg: #fffbeb;
+    --eth-dp-cancel-text: #92400e;
+    --eth-dp-cancel-border: #fcd34d;
+}
+.eth-dp-theme-meskel .eth-dp-header-pill { font-weight: 700; }
+
+/* --- ሌሊት lelit: night. Deep indigo dark mode with a violet glow --- */
+.eth-dp-theme-lelit {
+    --eth-dp-primary: #8b5cf6;
+    --eth-dp-text: #e9e5ff;
+    --eth-dp-hover-bg: #1e1a3a;
+    --eth-dp-hover-text: #ffffff;
+    --eth-dp-month-header: #f5f3ff;
+    --eth-dp-disabled-text: #3f3a66;
+    --eth-dp-today-text: #c4b5fd;
+    --eth-dp-today-indicator: #a78bfa;
+    --eth-dp-in-range-bg: rgba(139, 92, 246, 0.22);
+    --eth-dp-input-bg: #13112a;
+    --eth-dp-input-border: #2e2a55;
+    --eth-dp-input-radius: 12px;
+    --eth-dp-popup-bg: #0d0b1f;
+    --eth-dp-popup-border: #2e2a55;
+    --eth-dp-popup-radius: 16px;
+    --eth-dp-popup-shadow: 0 0 0 1px rgba(139, 92, 246, 0.18), 0 22px 50px -12px rgba(139, 92, 246, 0.45);
+    --eth-dp-pill-hover-bg: #1e1a3a;
+    --eth-dp-pill-hover-text: #c4b5fd;
+    --eth-dp-icon: #a5a1d6;
+    --eth-dp-icon-hover: #ffffff;
+    --eth-dp-weekday: #7c78b8;
+    --eth-dp-muted: #a5a1d6;
+    --eth-dp-btn-radius: 10px;
+    --eth-dp-grid-radius: 10px;
+    --eth-dp-selected-shadow: 0 0 0 2px rgba(196, 181, 253, 0.35), 0 0 16px rgba(139, 92, 246, 0.75);
+    --eth-dp-btn-shadow: 0 0 14px rgba(139, 92, 246, 0.45);
+    --eth-dp-actions-bg: #110e26;
+    --eth-dp-divider: #231f45;
+    --eth-dp-time-bg: #110e26;
+    --eth-dp-time-border: #231f45;
+    --eth-dp-select-bg: #0d0b1f;
+    --eth-dp-select-border: #2e2a55;
+    --eth-dp-cancel-bg: #17142f;
+    --eth-dp-cancel-text: #c9c5f0;
+    --eth-dp-cancel-border: #2e2a55;
+}
+.eth-dp-theme-lelit .eth-dp-input::placeholder { color: #5f5a94; }
+.eth-dp-theme-lelit .eth-dp-day.empty { color: #2b2750; }
+.eth-dp-theme-lelit .eth-dp-select { color-scheme: dark; }
+
+/* --- ቡና buna: coffee. Cream and espresso, rounded squares, a cosy card --- */
+.eth-dp-theme-buna {
+    --eth-dp-primary: #6f4e37;
+    --eth-dp-text: #3b2a1e;
+    --eth-dp-hover-bg: #efe2d0;
+    --eth-dp-hover-text: #3b2a1e;
+    --eth-dp-month-header: #3b2a1e;
+    --eth-dp-disabled-text: #d8c7b2;
+    --eth-dp-today-indicator: #c0843d;
+    --eth-dp-today-text: #8b5e34;
+    --eth-dp-in-range-bg: #ead9c2;
+    --eth-dp-input-bg: #fbf6ef;
+    --eth-dp-input-border: #dcc8b0;
+    --eth-dp-input-border-width: 1.5px;
+    --eth-dp-input-radius: 10px;
+    --eth-dp-popup-bg: #fbf6ef;
+    --eth-dp-popup-border: #dcc8b0;
+    --eth-dp-popup-border-width: 1.5px;
+    --eth-dp-popup-radius: 14px;
+    --eth-dp-popup-shadow: 0 14px 30px -10px rgba(59, 42, 30, 0.35);
+    --eth-dp-day-radius: 9px;
+    --eth-dp-dual-day-radius: 9px;
+    --eth-dp-pill-hover-bg: #efe2d0;
+    --eth-dp-pill-hover-text: #6f4e37;
+    --eth-dp-icon: #8b6b52;
+    --eth-dp-icon-hover: #3b2a1e;
+    --eth-dp-weekday: #a07d5e;
+    --eth-dp-muted: #8b6b52;
+    --eth-dp-btn-radius: 8px;
+    --eth-dp-selected-shadow: 0 2px 0 #3b2a1e;
+    --eth-dp-actions-bg: #f3e8da;
+    --eth-dp-divider: #e3d3bf;
+    --eth-dp-time-bg: #f6ede2;
+    --eth-dp-time-border: #e3d3bf;
+    --eth-dp-select-bg: #fbf6ef;
+    --eth-dp-select-border: #dcc8b0;
+    --eth-dp-cancel-bg: #fbf6ef;
+    --eth-dp-cancel-text: #6f4e37;
+    --eth-dp-cancel-border: #dcc8b0;
+}
+
+/* --- ከበሮ kebero: the drum. Loud neo-brutalist: thick ink borders, hard shadows, square cells --- */
+.eth-dp-theme-kebero {
+    --eth-dp-primary: #e11d48;
+    --eth-dp-text: #111111;
+    --eth-dp-hover-bg: #fde047;
+    --eth-dp-hover-text: #111111;
+    --eth-dp-month-header: #111111;
+    --eth-dp-disabled-text: #c7c2b0;
+    --eth-dp-today-indicator: #111111;
+    --eth-dp-today-text: #111111;
+    --eth-dp-in-range-bg: #fecdd3;
+    --eth-dp-input-bg: #fffdf5;
+    --eth-dp-input-border: #111111;
+    --eth-dp-input-border-width: 2px;
+    --eth-dp-input-radius: 0;
+    --eth-dp-popup-bg: #fffdf5;
+    --eth-dp-popup-border: #111111;
+    --eth-dp-popup-border-width: 2px;
+    --eth-dp-popup-radius: 0;
+    --eth-dp-popup-shadow: 6px 6px 0 #111111;
+    --eth-dp-header-bg: #facc15;
+    --eth-dp-header-weight: 800;
+    --eth-dp-day-radius: 0;
+    --eth-dp-dual-day-radius: 0;
+    --eth-dp-grid-radius: 0;
+    --eth-dp-pill-hover-bg: #111111;
+    --eth-dp-pill-hover-text: #facc15;
+    --eth-dp-icon: #111111;
+    --eth-dp-icon-hover: #facc15;
+    --eth-dp-weekday: #111111;
+    --eth-dp-muted: #111111;
+    --eth-dp-btn-radius: 0;
+    --eth-dp-btn-border-width: 2px;
+    --eth-dp-btn-shadow: 3px 3px 0 #111111;
+    --eth-dp-selected-shadow: inset 0 0 0 2px #111111, 3px 3px 0 #111111;
+    --eth-dp-actions-bg: #fffdf5;
+    --eth-dp-divider: #111111;
+    --eth-dp-divider-width: 2px;
+    --eth-dp-time-bg: #fffdf5;
+    --eth-dp-time-border: #111111;
+    --eth-dp-select-bg: #ffffff;
+    --eth-dp-select-border: #111111;
+    --eth-dp-cancel-bg: #ffffff;
+    --eth-dp-cancel-text: #111111;
+    --eth-dp-cancel-border: #111111;
+    --eth-dp-save-border: #111111;
+}
+.eth-dp-theme-kebero .eth-dp-header { border-bottom: 2px solid #111111; }
+.eth-dp-theme-kebero .eth-dp-weekday { font-weight: 800; }
+.eth-dp-theme-kebero .eth-dp-day { font-weight: 600; }
+.eth-dp-theme-kebero .eth-dp-input:focus { box-shadow: 3px 3px 0 #111111; }
+.eth-dp-theme-kebero .eth-dp-time-section { border-top-width: 2px; }
+.eth-dp-theme-kebero .eth-dp-select { border-width: 2px; }
+.eth-dp-theme-kebero .eth-dp-save-btn:hover,
+.eth-dp-theme-kebero .eth-dp-cancel-btn:hover { filter: none; transform: translate(1px, 1px); box-shadow: 2px 2px 0 #111111; }
+
+/* --- ጥበብ tibeb: the woven border of a habesha kemis. Green, gold and red stripe, crisp corners --- */
+.eth-dp-theme-tibeb {
+    --eth-dp-font: "Noto Serif Ethiopic", "Abyssinica SIL", Georgia, "Times New Roman", serif;
+    --eth-dp-primary: #078930;
+    --eth-dp-text: #1c2a1f;
+    --eth-dp-hover-bg: #ecf7ef;
+    --eth-dp-hover-text: #065f24;
+    --eth-dp-month-header: #065f24;
+    --eth-dp-today-indicator: #da121a;
+    --eth-dp-today-text: #da121a;
+    --eth-dp-in-range-bg: rgba(252, 221, 9, 0.35);
+    --eth-dp-input-border: #b7d9c0;
+    --eth-dp-input-radius: 4px;
+    --eth-dp-popup-border: #d6e6da;
+    --eth-dp-popup-radius: 6px;
+    --eth-dp-popup-shadow: 0 12px 28px -10px rgba(6, 95, 36, 0.3);
+    --eth-dp-day-radius: 4px;
+    --eth-dp-dual-day-radius: 4px;
+    --eth-dp-grid-radius: 4px;
+    --eth-dp-pill-hover-bg: #ecf7ef;
+    --eth-dp-icon: #3f6b4b;
+    --eth-dp-weekday: #b45309;
+    --eth-dp-muted: #3f6b4b;
+    --eth-dp-btn-radius: 4px;
+    --eth-dp-actions-bg: #fbfdf9;
+    --eth-dp-divider: #e3eee5;
+    --eth-dp-time-bg: #fbfdf9;
+    --eth-dp-time-border: #e3eee5;
+    --eth-dp-cancel-border: #b7d9c0;
+    --eth-dp-cancel-text: #065f24;
+}
+.eth-dp-theme-tibeb .eth-dp-popup::before,
+.eth-dp-theme-tibeb .eth-dp-popup::after {
+    content: '';
+    display: block;
+    flex: none;
+    height: 7px;
+    background:
+        repeating-linear-gradient(135deg, transparent 0 4px, rgba(255, 255, 255, 0.55) 4px 6px),
+        repeating-linear-gradient(90deg, #078930 0 14px, #fcdd09 14px 28px, #da121a 28px 42px);
+}
+.eth-dp-theme-tibeb .eth-dp-header-pill { font-weight: 700; letter-spacing: 0.01em; }
+
+/* --- ቀላል kelal: simple. Monochrome and quiet: hairlines, no glow, small caps --- */
+.eth-dp-theme-kelal {
+    --eth-dp-primary: #18181b;
+    --eth-dp-text: #27272a;
+    --eth-dp-hover-bg: #f4f4f5;
+    --eth-dp-hover-text: #18181b;
+    --eth-dp-month-header: #18181b;
+    --eth-dp-disabled-text: #d4d4d8;
+    --eth-dp-today-indicator: #18181b;
+    --eth-dp-today-text: #18181b;
+    --eth-dp-in-range-bg: #f4f4f5;
+    --eth-dp-input-border: #e4e4e7;
+    --eth-dp-input-radius: 6px;
+    --eth-dp-popup-border: #e4e4e7;
+    --eth-dp-popup-radius: 8px;
+    --eth-dp-popup-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+    --eth-dp-day-radius: 6px;
+    --eth-dp-dual-day-radius: 6px;
+    --eth-dp-grid-radius: 6px;
+    --eth-dp-pill-hover-bg: #f4f4f5;
+    --eth-dp-pill-hover-text: #18181b;
+    --eth-dp-icon: #71717a;
+    --eth-dp-icon-hover: #18181b;
+    --eth-dp-weekday: #a1a1aa;
+    --eth-dp-weekday-spacing: 0.1em;
+    --eth-dp-weekday-transform: uppercase;
+    --eth-dp-muted: #71717a;
+    --eth-dp-btn-radius: 6px;
+    --eth-dp-btn-shadow: none;
+    --eth-dp-selected-shadow: none;
+    --eth-dp-actions-bg: #ffffff;
+    --eth-dp-divider: #f4f4f5;
+    --eth-dp-time-bg: #ffffff;
+    --eth-dp-time-border: #f4f4f5;
+    --eth-dp-select-border: #e4e4e7;
+    --eth-dp-cancel-border: #e4e4e7;
+    --eth-dp-cancel-text: #52525b;
+}
+.eth-dp-theme-kelal .eth-dp-weekday { font-size: 10.5px; font-weight: 500; }
+.eth-dp-theme-kelal .eth-dp-header-pill { font-weight: 500; }
+.eth-dp-theme-kelal .eth-dp-input:focus { box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08); }
+
+/* --- አበባ abeba: flower. Playful pink bubbles, extra-round everything --- */
+.eth-dp-theme-abeba {
+    --eth-dp-primary: #ec4899;
+    --eth-dp-text: #500724;
+    --eth-dp-hover-bg: #fce7f3;
+    --eth-dp-hover-text: #9d174d;
+    --eth-dp-month-header: #be185d;
+    --eth-dp-disabled-text: #f5c6dd;
+    --eth-dp-today-indicator: #f472b6;
+    --eth-dp-today-text: #db2777;
+    --eth-dp-in-range-bg: #fde3f0;
+    --eth-dp-input-bg: #fff7fb;
+    --eth-dp-input-border: #fbcfe8;
+    --eth-dp-input-radius: 999px;
+    --eth-dp-popup-bg: #fff7fb;
+    --eth-dp-popup-border: #fbcfe8;
+    --eth-dp-popup-radius: 26px;
+    --eth-dp-popup-shadow: 0 20px 44px -14px rgba(236, 72, 153, 0.45);
+    --eth-dp-header-bg: #fce7f3;
+    --eth-dp-pill-hover-bg: #ffffff;
+    --eth-dp-pill-hover-text: #db2777;
+    --eth-dp-icon: #db2777;
+    --eth-dp-icon-hover: #9d174d;
+    --eth-dp-weekday: #f472b6;
+    --eth-dp-muted: #be185d;
+    --eth-dp-btn-radius: 999px;
+    --eth-dp-grid-radius: 999px;
+    --eth-dp-dual-day-radius: 14px;
+    --eth-dp-selected-shadow: 0 4px 12px rgba(236, 72, 153, 0.5);
+    --eth-dp-actions-bg: #fff0f7;
+    --eth-dp-divider: #fce7f3;
+    --eth-dp-time-bg: #fff0f7;
+    --eth-dp-time-border: #fce7f3;
+    --eth-dp-select-bg: #ffffff;
+    --eth-dp-select-border: #fbcfe8;
+    --eth-dp-cancel-bg: #ffffff;
+    --eth-dp-cancel-text: #be185d;
+    --eth-dp-cancel-border: #fbcfe8;
+}
+.eth-dp-theme-abeba .eth-dp-input { padding-left: 18px; }
+.eth-dp-theme-abeba .eth-dp-header-pill { font-weight: 700; }
+
+/* --- ፊደል fidel: the Ge'ez script. A parchment manuscript in black and red ink, serif type --- */
+.eth-dp-theme-fidel {
+    --eth-dp-font: "Noto Serif Ethiopic", "Abyssinica SIL", "Iowan Old Style", Georgia, serif;
+    --eth-dp-primary: #b91c1c;
+    --eth-dp-text: #1c1917;
+    --eth-dp-selected-text: #b91c1c;
+    --eth-dp-selected-hover-text: #7f1d1d;
+    --eth-dp-hover-bg: #efe4cc;
+    --eth-dp-hover-text: #1c1917;
+    --eth-dp-month-header: #1c1917;
+    --eth-dp-disabled-text: #cbbd9f;
+    --eth-dp-today-indicator: #b91c1c;
+    --eth-dp-in-range-bg: rgba(185, 28, 28, 0.1);
+    --eth-dp-input-bg: #f8f1e1;
+    --eth-dp-input-border: #c9b68f;
+    --eth-dp-input-radius: 2px;
+    --eth-dp-popup-bg: #f8f1e1;
+    --eth-dp-popup-border: #a8916a;
+    --eth-dp-popup-radius: 2px;
+    --eth-dp-popup-shadow: 0 0 0 4px #f8f1e1, 0 0 0 5px #a8916a, 0 16px 32px -12px rgba(68, 51, 22, 0.45);
+    --eth-dp-pill-hover-bg: #efe4cc;
+    --eth-dp-pill-hover-text: #b91c1c;
+    --eth-dp-icon: #57534e;
+    --eth-dp-icon-hover: #b91c1c;
+    --eth-dp-weekday: #b91c1c;
+    --eth-dp-muted: #57534e;
+    --eth-dp-btn-radius: 2px;
+    --eth-dp-grid-radius: 2px;
+    --eth-dp-btn-shadow: none;
+    --eth-dp-selected-shadow: inset 0 0 0 2px #b91c1c;
+    --eth-dp-actions-bg: #f2e8d2;
+    --eth-dp-divider: #d9c8a5;
+    --eth-dp-time-bg: #f2e8d2;
+    --eth-dp-time-border: #d9c8a5;
+    --eth-dp-select-bg: #f8f1e1;
+    --eth-dp-select-border: #c9b68f;
+    --eth-dp-cancel-bg: transparent;
+    --eth-dp-cancel-text: #1c1917;
+    --eth-dp-cancel-border: #a8916a;
+}
+/* Selection is drawn like rubrication: a red ink ring, no fill */
+.eth-dp-theme-fidel .eth-dp-day.selected,
+.eth-dp-theme-fidel .eth-dp-grid-btn.selected {
+    background-color: transparent !important;
+    font-weight: 700;
+}
+.eth-dp-theme-fidel .eth-dp-grid-btn.selected { color: var(--eth-dp-selected-text) !important; box-shadow: inset 0 0 0 2px var(--eth-dp-primary); }
+.eth-dp-theme-fidel .eth-dp-day.selected.range-start,
+.eth-dp-theme-fidel .eth-dp-day.selected.range-end { background-color: var(--eth-dp-in-range-bg) !important; }
+.eth-dp-theme-fidel .eth-dp-header-pill { font-weight: 700; font-size: 16px; }
+.eth-dp-theme-fidel .eth-dp-weekday { font-weight: 700; }
+
+/* --- ሰማይ semay: the sky. A soft blue gradient, airy glass-like surfaces --- */
+.eth-dp-theme-semay {
+    --eth-dp-primary: #0284c7;
+    --eth-dp-text: #0c4a6e;
+    --eth-dp-hover-bg: rgba(255, 255, 255, 0.85);
+    --eth-dp-hover-text: #075985;
+    --eth-dp-month-header: #0c4a6e;
+    --eth-dp-disabled-text: #b4d6ea;
+    --eth-dp-today-indicator: #f59e0b;
+    --eth-dp-in-range-bg: rgba(2, 132, 199, 0.14);
+    --eth-dp-input-bg: rgba(255, 255, 255, 0.9);
+    --eth-dp-input-border: #bae6fd;
+    --eth-dp-input-radius: 14px;
+    --eth-dp-popup-bg: linear-gradient(170deg, #dbeefe 0%, #eef7ff 42%, #ffffff 100%);
+    --eth-dp-popup-border: rgba(255, 255, 255, 0.9);
+    --eth-dp-popup-radius: 22px;
+    --eth-dp-popup-shadow: 0 0 0 1px rgba(14, 116, 144, 0.08), 0 24px 50px -14px rgba(2, 132, 199, 0.4);
+    --eth-dp-pill-hover-bg: rgba(255, 255, 255, 0.8);
+    --eth-dp-pill-hover-text: #0284c7;
+    --eth-dp-icon: #0369a1;
+    --eth-dp-icon-hover: #0c4a6e;
+    --eth-dp-weekday: #38bdf8;
+    --eth-dp-muted: #0369a1;
+    --eth-dp-btn-radius: 12px;
+    --eth-dp-grid-radius: 14px;
+    --eth-dp-dual-day-radius: 14px;
+    --eth-dp-selected-shadow: 0 6px 14px -2px rgba(2, 132, 199, 0.55);
+    --eth-dp-actions-bg: rgba(255, 255, 255, 0.6);
+    --eth-dp-divider: rgba(186, 230, 253, 0.7);
+    --eth-dp-time-bg: rgba(255, 255, 255, 0.45);
+    --eth-dp-time-border: rgba(186, 230, 253, 0.7);
+    --eth-dp-select-bg: rgba(255, 255, 255, 0.9);
+    --eth-dp-select-border: #bae6fd;
+    --eth-dp-cancel-bg: rgba(255, 255, 255, 0.8);
+    --eth-dp-cancel-text: #075985;
+    --eth-dp-cancel-border: #bae6fd;
+}
+.eth-dp-theme-semay .eth-dp-popup { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.eth-dp-theme-semay .eth-dp-day.selected,
+.eth-dp-theme-semay .eth-dp-grid-btn.selected { background-image: linear-gradient(160deg, color-mix(in srgb, var(--eth-dp-primary) 55%, #fff), var(--eth-dp-primary)); }
+.eth-dp-theme-semay .eth-dp-save-btn { background-image: linear-gradient(160deg, color-mix(in srgb, var(--eth-dp-save-bg) 55%, #fff), var(--eth-dp-save-bg)); }

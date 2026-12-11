@@ -1,6 +1,6 @@
 # Amharic Date Picker
 
-![Amharic Date Picker](https://raw.githubusercontent.com/mikiyasET/amharic-datepicker/main/assets/am-datepicker.jpg)
+![Amharic Date Picker](https://raw.githubusercontent.com/mikiyasET/amharic-datepicker/main/assets/cover-1.jpg)
 
 A modern, highly customizable, and beautiful React component for selecting Amharic (Ethiopian) dates and Gregorian dates. Built with zero heavy external calendar dependencies, powered by [`amharic-datepicker-utils`](https://www.npmjs.com/package/amharic-datepicker-utils).
 
@@ -8,7 +8,13 @@ A modern, highly customizable, and beautiful React component for selecting Amhar
 
 ---
 
-## What's New in v1.2 🚀
+## What's New 🚀
+
+- **12 themes (`theme`):** besides `light` and `dark`, ten complete styles named in Amharic, from the blue-gradient ዓባይ to the neo-brutalist ከበሮ and the manuscript-style ፊደል. See [Themes](#11-themes).
+
+![Ranges, dual calendar, Ge'ez numerals and Gregorian mode](https://raw.githubusercontent.com/mikiyasET/amharic-datepicker/main/assets/cover-3.jpg)
+
+## v1.2
 
 - **Dual calendar (`dualCalendar`):** Each day also shows its date in the other calendar (Gregorian under Ethiopian days, or the reverse), with a preview of the full date of the hovered or selected day.
 - **English for non-Amharic readers (`locale="en"`):** Transliterated Ethiopian months (`መስከረም` → `Meskerem`), English buttons (`ዛሬ` → `Today`) and time-of-day names. Choose weekday headers with `weekdayNames` (`Mon` or `Segno`).
@@ -228,7 +234,41 @@ const [date, setDate] = useState<Date | null>(new Date());
 
 `valueType="date"` also works with the Ethiopian calendar: users see Ethiopian dates and your app receives a normal `Date`.
 
-### 11. Dark Mode & Custom Colors
+### 11. Themes
+![Default + 10 named themes](https://raw.githubusercontent.com/mikiyasET/amharic-datepicker/main/assets/cover-2.jpg)
+
+Twelve themes: the default (`light`), its `dark` version, and ten complete styles named in Amharic. The named themes change more than color: corner and day-cell shapes, the header, borders, shadows, typeface, and how today and the selection are marked.
+
+```tsx
+<AmharicDatePicker value={date} onChange={setDate} theme="abay" />
+```
+
+| Theme | Name | Meaning | Look |
+|---|---|---|---|
+| `light` | ነባሪ | Default | The original clean teal look (default). |
+| `dark` | ጨለማ | Dark | The original look on a slate dark background. |
+| `abay` | ዓባይ | The Blue Nile | Deep-blue gradient header, round days, pill buttons, soft depth. |
+| `meskel` | መስቀል | Meskel (the golden Adey Abeba daisy) | Warm gold on cream, rounded-square days, glowing selection. |
+| `lelit` | ሌሊት | Night | Deep indigo dark mode with a violet glow. |
+| `buna` | ቡና | Coffee | Espresso and cream, rounded squares, a cosy card. |
+| `kebero` | ከበሮ | Drum | Loud neo-brutalist: thick ink borders, hard shadows, square cells. |
+| `tibeb` | ጥበብ | Tibeb (the woven border of a habesha kemis) | Green, gold and red woven stripe, serif type, crisp corners. |
+| `kelal` | ቀላል | Simple | Monochrome and quiet: hairlines, no glow, small-caps weekdays. |
+| `abeba` | አበባ | Flower | Playful pink bubbles, extra-round everything. |
+| `fidel` | ፊደል | Fidel (the Ge'ez script) | A parchment manuscript: serif type, black and red ink, ringed selection. |
+| `semay` | ሰማይ | Sky | Soft blue sky gradient with airy, glass-like surfaces. |
+
+`primaryColor` and `customColors` still apply on top of any theme. `PICKER_THEMES` lists every theme with its Amharic name, meaning and whether it is dark, e.g. to build a theme switcher:
+
+```tsx
+import { PICKER_THEMES, type PickerTheme } from 'amharic-datepicker';
+
+<select value={theme} onChange={(e) => setTheme(e.target.value as PickerTheme)}>
+  {PICKER_THEMES.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.meaning})</option>)}
+</select>
+```
+
+### 12. Dark Mode & Custom Colors
 Supports modern Dark Mode out of the box and full custom theme tokens:
 
 ```tsx
@@ -267,7 +307,7 @@ Supports modern Dark Mode out of the box and full custom theme tokens:
 | `startDate` | `DatePickerValue` | `null` | Start date for range selection |
 | `endDate` | `DatePickerValue` | `null` | End date for range selection |
 | `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | Sizing scale for the input and dropdown |
-| `theme` | `'light' \| 'dark'` | `'light'` | Toggle between light and dark modes |
+| `theme` | `PickerTheme` | `'light'` | `'light'`, `'dark'` or a named theme: `'abay'`, `'meskel'`, `'lelit'`, `'buna'`, `'kebero'`, `'tibeb'`, `'kelal'`, `'abeba'`, `'fidel'`, `'semay'` (see Themes) |
 | `primaryColor` | `string` | `"#0b7077"` | Brand accent color |
 | `customColors` | `CustomColors` | `{}` | Detailed color token overrides (see below) |
 | `disabled` | `boolean` | `false` | Disables interaction and dims appearance |
