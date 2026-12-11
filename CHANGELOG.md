@@ -8,6 +8,8 @@ into a dated release section automatically (see `scripts/release-changelog.mjs`)
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-12
+
 ### Added
 - Ten named themes for `theme`, each a complete style (shapes, borders, shadows, header, typeface, today and selection markers as well as colors) with an Amharic name: `abay` (ዓባይ), `meskel` (መስቀል), `lelit` (ሌሊት), `buna` (ቡና), `kebero` (ከበሮ), `tibeb` (ጥበብ), `kelal` (ቀላል), `abeba` (አበባ), `fidel` (ፊደል) and `semay` (ሰማይ). `light` stays the default. `primaryColor` and `customColors` apply on top of any theme.
 - `PICKER_THEMES` lists every theme with its Amharic name, meaning, description and whether it is dark. The `PickerTheme` and `PickerThemeInfo` types are exported.
