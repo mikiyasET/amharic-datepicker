@@ -8,6 +8,8 @@ into a dated release section automatically (see `scripts/release-changelog.mjs`)
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-11
+
 ### Added
 - `dualCalendar`: each day in the grid also shows its date in the other calendar (Gregorian under Ethiopian days, or Ethiopian under Gregorian days). A line above the weekdays names the months covered, and a preview bar shows the full date of the hovered or selected day.
 - `locale` (`'am'` | `'en'`): the language of month names, weekday headers, buttons, time-of-day names and tooltips. With `'en'`, Ethiopian months are transliterated (መስከረም → Meskerem) and ዛሬ becomes Today. Gregorian month names always stay in their original form (January … December). Without `locale`, the picker looks the same as before.
