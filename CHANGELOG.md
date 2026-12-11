@@ -8,6 +8,8 @@ into a dated release section automatically (see `scripts/release-changelog.mjs`)
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-11
+
 ### Changed
 - README: the What's New section now describes v1.2 instead of v1.1.0.
 
