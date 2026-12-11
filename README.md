@@ -8,7 +8,18 @@ A modern, highly customizable, and beautiful React component for selecting Amhar
 
 ---
 
-## What's New in v1.1.0 🚀
+## What's New in v1.2 🚀
+
+- **Dual calendar (`dualCalendar`):** Each day also shows its date in the other calendar (Gregorian under Ethiopian days, or the reverse), with a preview of the full date of the hovered or selected day.
+- **English for non-Amharic readers (`locale="en"`):** Transliterated Ethiopian months (`መስከረም` → `Meskerem`), English buttons (`ዛሬ` → `Today`) and time-of-day names. Choose weekday headers with `weekdayNames` (`Mon` or `Segno`).
+- **Your own wording (`labels`):** Override any single text: buttons, tooltips, month, weekday and time-of-day names, for any language.
+- **Use it as a plain Gregorian date picker:** `valueType="date"` or `"iso"` makes `onChange` return a JS `Date` or an ISO string, `weekStartsOn={1}` starts weeks on Monday, and `hourCycle={24}` gives a 24-hour clock.
+- **Fixes:** switching `calendarType` keeps the selected day, typed ISO ranges and Gregorian ISO dates are read correctly, leaving the input without typing no longer fires `onChange`, and saving with `showTime` keeps the time shown.
+- **Updated to `amharic-datepicker-utils@^1.1.2`.**
+
+Full history: [CHANGELOG.md](https://github.com/mikiyasET/amharic-datepicker/blob/main/CHANGELOG.md).
+
+### Earlier, in v1.1.0
 
 - **Editable & Manual Typing (`allowManualInput`):** Directly type dates into the input field in Amharic (e.g. `መስከረም 1, 2017`) or standard numerical formats (`01/01/2017`, `2017-01-01`). Auto-validates and commits on Enter or Blur.
 - **Clear Button (`clearable`):** Instant clear button (`×`) to reset selection.
