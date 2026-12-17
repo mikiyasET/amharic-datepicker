@@ -8,6 +8,8 @@ into a dated release section automatically (see `scripts/release-changelog.mjs`)
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-17
+
 ### Added
 - `showCalendarSwitch`: an Ethiopian / Gregorian switch at the top of the popup, so users can move between the two calendars themselves. Off by default. The selected day and time stay the same, and `onChange` keeps emitting in `calendarType` (or `outputFormat`), whichever calendar the user is looking at.
 - `onCalendarTypeChange`: called when the user switches the calendar.
