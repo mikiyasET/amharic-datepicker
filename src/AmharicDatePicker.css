@@ -370,16 +370,21 @@
    -------------------------------------------------------------------------- */
 .eth-dp-time-section {
     border-top: 1px solid var(--eth-dp-time-border, #f1f5f9);
-    padding: 12px 16px;
-    display: flex;
-    align-items: center;
+    padding: 12px 14px;
     background: var(--eth-dp-time-bg, #fafafa);
 }
 
+/* Hour : minute, then the period toggle: columns that fill the popup's width. */
 .eth-dp-time-inputs {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1.5fr);
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    width: 100%;
+}
+
+.eth-dp-time-inputs.is-24h {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
 
 .eth-dp-time-colon {
@@ -389,10 +394,17 @@
 }
 
 .eth-dp-select {
+    width: 100%;
+    height: var(--eth-dp-control-height, 38px);
+    box-sizing: border-box;
     border: 1px solid var(--eth-dp-select-border, #cbd5e1);
     border-radius: var(--eth-dp-btn-radius, 6px);
-    padding: 5px 22px 5px 8px;
-    font-size: 13.5px;
+    padding: 0 20px;
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    text-align-last: center;
     font-family: inherit;
     color: var(--eth-dp-text);
     background-color: var(--eth-dp-select-bg, #ffffff);
@@ -407,21 +419,80 @@
     transition: border-color 0.15s ease;
 }
 
+.eth-dp-select:hover:not(:disabled),
 .eth-dp-select:focus {
     border-color: var(--eth-dp-primary);
+}
+
+.eth-dp-select:focus-visible,
+.eth-dp-segment-btn:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--eth-dp-primary) 45%, transparent);
+    outline-offset: 1px;
+}
+
+.eth-dp-select:disabled,
+.eth-dp-segment.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Two-way toggle: the period (AM / PM, ቀን / ማታ) and the calendar switch. */
+.eth-dp-segment {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    height: var(--eth-dp-control-height, 38px);
+    padding: 2px;
+    box-sizing: border-box;
+    border: 1px solid var(--eth-dp-select-border, #cbd5e1);
+    border-radius: var(--eth-dp-btn-radius, 6px);
+    background: var(--eth-dp-select-bg, #ffffff);
+}
+
+.eth-dp-segment-btn {
+    min-width: 0;
+    padding: 0 4px;
+    border: none;
+    border-radius: max(0px, calc(var(--eth-dp-btn-radius, 6px) - 2px));
+    background: transparent;
+    color: var(--eth-dp-muted, #475569);
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.eth-dp-segment-btn:hover:not(:disabled):not(.is-active) {
+    background-color: color-mix(in srgb, var(--eth-dp-primary) 10%, transparent);
+}
+
+.eth-dp-segment-btn:disabled { cursor: not-allowed; }
+
+.eth-dp-segment-btn.is-active {
+    background-color: var(--eth-dp-save-bg);
+    color: var(--eth-dp-save-text);
+}
+
+.eth-dp-calendar-switch {
+    --eth-dp-control-height: 34px;
+    margin: 2px 0 12px;
 }
 
 .eth-dp-range-time-wrapper {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     width: 100%;
 }
 
 .eth-dp-range-time-row {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
+    gap: 5px;
     width: 100%;
 }
 
@@ -582,6 +653,15 @@
     background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E");
 }
 
+.eth-dp-theme-dark .eth-dp-segment {
+    background-color: #0f172a;
+    border-color: #334155;
+}
+
+.eth-dp-theme-dark .eth-dp-segment-btn:not(.is-active) {
+    color: #cbd5e1;
+}
+
 .eth-dp-theme-dark .eth-dp-time-colon {
     color: #94a3b8;
 }
@@ -657,6 +737,12 @@
     padding: 8px 10px;
 }
 
+.eth-dp-size-small { --eth-dp-control-height: 34px; }
+.eth-dp-size-small .eth-dp-select { font-size: 13.5px; padding: 0 16px; background-position: right 4px center; background-size: 12px; }
+.eth-dp-size-small .eth-dp-segment-btn { font-size: 12px; padding: 0 2px; }
+.eth-dp-size-small .eth-dp-time-inputs { gap: 6px; }
+.eth-dp-size-small .eth-dp-calendar-switch { --eth-dp-control-height: 32px; }
+
 .eth-dp-size-small .eth-dp-today-btn,
 .eth-dp-size-small .eth-dp-cancel-btn,
 .eth-dp-size-small .eth-dp-save-btn {
@@ -719,6 +805,11 @@
 .eth-dp-size-large .eth-dp-actions {
     padding: 12px 16px;
 }
+
+.eth-dp-size-large { --eth-dp-control-height: 42px; }
+.eth-dp-size-large .eth-dp-select { font-size: 16px; }
+.eth-dp-size-large .eth-dp-segment-btn { font-size: 14px; }
+.eth-dp-size-large .eth-dp-calendar-switch { --eth-dp-control-height: 38px; }
 
 .eth-dp-size-large .eth-dp-today-btn,
 .eth-dp-size-large .eth-dp-cancel-btn,
@@ -1047,7 +1138,8 @@
 .eth-dp-theme-kebero .eth-dp-day { font-weight: 600; }
 .eth-dp-theme-kebero .eth-dp-input:focus { box-shadow: 3px 3px 0 #111111; }
 .eth-dp-theme-kebero .eth-dp-time-section { border-top-width: 2px; }
-.eth-dp-theme-kebero .eth-dp-select { border-width: 2px; }
+.eth-dp-theme-kebero .eth-dp-select,
+.eth-dp-theme-kebero .eth-dp-segment { border-width: 2px; }
 .eth-dp-theme-kebero .eth-dp-save-btn:hover,
 .eth-dp-theme-kebero .eth-dp-cancel-btn:hover { filter: none; transform: translate(1px, 1px); box-shadow: 2px 2px 0 #111111; }
 

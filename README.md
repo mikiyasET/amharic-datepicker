@@ -10,6 +10,11 @@ A modern, highly customizable, and beautiful React component for selecting Amhar
 
 ## What's New 🚀
 
+- **Calendar switch (`showCalendarSwitch`):** an optional Ethiopian / Gregorian switch in the popup, so users choose the calendar they read. The selected day and time stay the same, and so does what `onChange` emits. See [Dual Calendar](#7-dual-calendar-ethiopian--gregorian).
+- **A better time row:** hour and minute selectors that fill the popup's width, and a toggle for ቀን / ማታ or AM / PM.
+
+## v1.3
+
 - **12 themes (`theme`):** besides `light` and `dark`, ten complete styles named in Amharic, from the blue-gradient ዓባይ to the neo-brutalist ከበሮ and the manuscript-style ፊደል. See [Themes](#11-themes).
 
 ![Ranges, dual calendar, Ge'ez numerals and Gregorian mode](https://raw.githubusercontent.com/mikiyasET/amharic-datepicker/main/assets/cover-3.jpg)
@@ -183,6 +188,17 @@ Switch between Ethiopian (Amharic) and Gregorian calendars on the fly:
 />
 ```
 
+To let the user switch, turn on `showCalendarSwitch`. It adds an Ethiopian / Gregorian switch to the popup. The selected day and time stay the same, and `onChange` keeps emitting in `calendarType` (or `outputFormat`), so your data doesn't change with the view:
+
+```tsx
+<AmharicDatePicker
+  value={date}
+  onChange={setDate}
+  showCalendarSwitch
+  onCalendarTypeChange={(calendarType) => console.log(calendarType)} // optional
+/>
+```
+
 ### 8. Gregorian Preview (`dualCalendar`)
 Show the Gregorian date of every Ethiopian day right in the grid, plus a preview of the full date for the hovered or selected day. In Gregorian mode it shows Ethiopian dates instead:
 
@@ -212,7 +228,7 @@ For users who don't read Amharic, `locale="en"` shows Ethiopian months in Latin 
 />
 ```
 
-`PickerLabels` keys: `today`, `cancel`, `save`, `rangeStart`, `rangeEnd`, `dayHalf`, `nightHalf`, `months`, `weekdays`, `periods`, `otherCalendar`, `clear`, `openCalendar`, `previous`, `next`.
+`PickerLabels` keys: `today`, `cancel`, `save`, `rangeStart`, `rangeEnd`, `dayHalf`, `nightHalf`, `months`, `weekdays`, `periods`, `ethiopianCalendar`, `gregorianCalendar`, `otherCalendar`, `clear`, `openCalendar`, `previous`, `next`.
 
 ### 10. As a Plain Gregorian Date Picker
 No second date picker is needed for Gregorian dates. Use English text, JS `Date` values, Monday-first weeks and a 24-hour clock:
@@ -300,7 +316,9 @@ Supports modern Dark Mode out of the box and full custom theme tokens:
 | `maxDate` | `DatePickerValue` | `undefined` | Disables dates after this date |
 | `placeholder` | `string` | `"ቀን ይምረጡ / Select Date"` | Placeholder text for input |
 | `calendarType` | `'ethiopian' \| 'gregorian'` | `'ethiopian'` | Calendar system used by the UI |
-| `outputFormat` | `'ethiopian' \| 'gregorian'` | `undefined` | Calendar that `onChange` emits and `value` is read in, regardless of `calendarType`. Without it, values are in whichever calendar is showing |
+| `outputFormat` | `'ethiopian' \| 'gregorian'` | `undefined` | Calendar that `onChange` emits and `value` is read in, regardless of `calendarType`. Without it, values are in `calendarType` |
+| `showCalendarSwitch` | `boolean` | `false` | Shows an Ethiopian / Gregorian switch in the popup. It changes only what the user sees, not what `onChange` emits |
+| `onCalendarTypeChange` | `(calendarType) => void` | `undefined` | Called when the user switches the calendar |
 | `showTime` | `boolean` | `false` | Whether to show the time picker section |
 | `showActions` | `boolean` | `true` | Show or hide the Save / Cancel action bar |
 | `selectsRange` | `boolean` | `false` | Enable date range selection mode |

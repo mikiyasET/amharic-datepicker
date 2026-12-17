@@ -8,6 +8,14 @@ into a dated release section automatically (see `scripts/release-changelog.mjs`)
 
 ## [Unreleased]
 
+### Added
+- `showCalendarSwitch`: an Ethiopian / Gregorian switch at the top of the popup, so users can move between the two calendars themselves. Off by default. The selected day and time stay the same, and `onChange` keeps emitting in `calendarType` (or `outputFormat`), whichever calendar the user is looking at.
+- `onCalendarTypeChange`: called when the user switches the calendar.
+- `labels.ethiopianCalendar` and `labels.gregorianCalendar` rename the two sides of the switch.
+
+### Changed
+- The time row fills the popup's width as an even grid, with larger hour and minute selectors. The period (ቀን / ማታ, AM / PM) is now a two-way toggle instead of a dropdown. In range mode each time row sits under its label.
+
 ## [1.3.0] - 2026-12-12
 
 ### Added
