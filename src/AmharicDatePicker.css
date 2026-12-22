@@ -503,6 +503,129 @@
 }
 
 /* --------------------------------------------------------------------------
+   Time picker (AmharicTimePicker): the time in words over two wheels
+   -------------------------------------------------------------------------- */
+.eth-dp-container .eth-dp-header.eth-dp-time-header {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    margin-bottom: 0;
+    text-align: center;
+}
+
+.eth-dp-time-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--eth-dp-muted, #64748b);
+}
+
+.eth-dp-theme-dark .eth-dp-time-title { color: #94a3b8; }
+
+/* On a colored header band the small text follows the title. */
+.eth-dp-theme-abay .eth-dp-time-title,
+.eth-dp-theme-abeba .eth-dp-time-title,
+.eth-dp-theme-kebero .eth-dp-time-title { color: var(--eth-dp-month-header); }
+
+.eth-dp-time-value {
+    font-size: 24px;
+    line-height: 1.35;
+    font-weight: var(--eth-dp-header-weight, 600);
+    font-variant-numeric: tabular-nums;
+    color: var(--eth-dp-month-header);
+}
+
+.eth-dp-time-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 14px 14px;
+}
+
+.eth-dp-time-body .eth-dp-calendar-switch { margin: 0; }
+
+.eth-dp-wheels {
+    --eth-dp-wheel-row: calc(var(--eth-dp-control-height, 38px) + 4px);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    height: calc(var(--eth-dp-wheel-row) * 4);
+    font-size: 22px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The band behind the picked row */
+.eth-dp-wheels::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--eth-dp-wheel-row) * 1.5);
+    height: var(--eth-dp-wheel-row);
+    box-sizing: border-box;
+    border: 1px solid var(--eth-dp-select-border, #cbd5e1);
+    border-radius: var(--eth-dp-btn-radius, 6px);
+    background: var(--eth-dp-select-bg, #ffffff);
+}
+
+.eth-dp-theme-dark .eth-dp-wheels::before {
+    background: #0f172a;
+    border-color: #334155;
+}
+
+.eth-dp-theme-kebero .eth-dp-wheels::before { border-width: 2px; }
+
+.eth-dp-wheel {
+    position: relative;
+    height: 100%;
+    box-sizing: border-box;
+    padding: calc(var(--eth-dp-wheel-row) * 1.5) 0;
+    overflow-y: scroll;
+    overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    outline: none;
+    cursor: ns-resize;
+    -webkit-mask-image: linear-gradient(transparent, rgba(0, 0, 0, 0.45) 36%, #000 38% 62%, rgba(0, 0, 0, 0.45) 64%, transparent);
+    mask-image: linear-gradient(transparent, rgba(0, 0, 0, 0.45) 36%, #000 38% 62%, rgba(0, 0, 0, 0.45) 64%, transparent);
+}
+
+.eth-dp-wheel::-webkit-scrollbar { display: none; }
+
+.eth-dp-wheel-item {
+    height: var(--eth-dp-wheel-row);
+    line-height: var(--eth-dp-wheel-row);
+    text-align: center;
+    color: var(--eth-dp-text);
+    scroll-snap-align: center;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.eth-dp-wheel-colon {
+    position: relative;
+    color: var(--eth-dp-text);
+}
+
+/* Keyboard focus rings the band, since the wheel itself fades out at its ends. */
+.eth-dp-wheels:has(.eth-dp-wheel:focus-visible)::before {
+    outline: 2px solid color-mix(in srgb, var(--eth-dp-primary) 45%, transparent);
+    outline-offset: 1px;
+}
+
+.eth-dp-wheel:focus-visible .eth-dp-wheel-item { color: var(--eth-dp-primary); }
+
+.eth-dp-time-picker .eth-dp-input { cursor: pointer; }
+
+.eth-dp-size-small .eth-dp-time-value { font-size: 21px; }
+.eth-dp-size-small .eth-dp-time-title { font-size: 12px; }
+.eth-dp-size-small .eth-dp-wheels { font-size: 19px; }
+.eth-dp-size-large .eth-dp-time-value { font-size: 26px; }
+.eth-dp-size-large .eth-dp-time-title { font-size: 13.5px; }
+.eth-dp-size-large .eth-dp-wheels { font-size: 24px; }
+
+/* --------------------------------------------------------------------------
    Actions Footer (Today, Cancel, Save)
    -------------------------------------------------------------------------- */
 .eth-dp-actions {

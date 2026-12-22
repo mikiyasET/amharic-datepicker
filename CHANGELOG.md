@@ -8,6 +8,10 @@ into a dated release section automatically (see `scripts/release-changelog.mjs`)
 
 ## [Unreleased]
 
+### Added
+- `AmharicTimePicker`: a component that picks only a time, with hour and minute wheels in the popup. It shows the Ethiopian clock (ቀን / ማታ) or the Gregorian one (AM / PM or 24-hour), and its value is a 24-hour `'HH:mm'` string, like `<input type="time">`. It supports `showCalendarSwitch`, `dualCalendar`, `locale`, `labels`, every theme, `primaryColor`, `customColors` and `size`.
+- The `AmharicTimePickerProps` and `TimePickerValue` types are exported.
+
 ## [1.4.0] - 2026-12-17
 
 ### Added

@@ -89,7 +89,7 @@ export interface PickerLabels {
 
 type ResolvedText = Required<Omit<PickerLabels, 'months' | 'weekdays' | 'periods'>> & { placeholder: string; todayTitle: string };
 
-const PERIODS_EN: Record<EthTimePeriod, string> = {
+export const PERIODS_EN: Record<EthTimePeriod, string> = {
     'እኩለ ሌሊት': 'Midnight',
     'ሌሊት': 'Late night',
     'ንጋት': 'Dawn',
@@ -100,7 +100,7 @@ const PERIODS_EN: Record<EthTimePeriod, string> = {
     'ማታ': 'Night',
 };
 
-const TEXT: Record<'am' | 'en', Omit<ResolvedText, 'otherCalendar'>> = {
+export const TEXT: Record<'am' | 'en', Omit<ResolvedText, 'otherCalendar'>> = {
     am: {
         today: 'ዛሬ', cancel: 'ሰርዝ', save: 'አስቀምጥ', rangeStart: 'መጀመሪያ', rangeEnd: 'መጨረሻ',
         clear: 'ቀን አጽዳ', openCalendar: 'ቀን ይምረጡ', previous: 'ቀዳሚ', next: 'ቀጣይ',
@@ -116,7 +116,7 @@ const TEXT: Record<'am' | 'en', Omit<ResolvedText, 'otherCalendar'>> = {
 };
 
 /** Text used when no `locale` is given — exactly what earlier versions showed. */
-const legacyText = (isGreg: boolean): Omit<ResolvedText, 'otherCalendar'> => ({
+export const legacyText = (isGreg: boolean): Omit<ResolvedText, 'otherCalendar'> => ({
     ...(isGreg ? TEXT.en : TEXT.am),
     rangeStart: 'መጀመሪያ / Start',
     rangeEnd: 'መጨረሻ / End',
@@ -132,6 +132,29 @@ const legacyText = (isGreg: boolean): Omit<ResolvedText, 'otherCalendar'> => ({
     ethiopianCalendar: 'የኢትዮጵያ',
     gregorianCalendar: 'Gregorian',
 });
+
+/** `primaryColor` and `customColors` as the CSS variables the stylesheet reads. */
+export const themeVariables = (primaryColor?: string, customColors?: CustomColors) => ({
+    ...(primaryColor ? { '--eth-dp-primary': primaryColor } : {}),
+    ...(customColors?.text ? { '--eth-dp-text': customColors.text } : {}),
+    ...(customColors?.selectedText ? { '--eth-dp-selected-text': customColors.selectedText } : {}),
+    ...(customColors?.hoverBg ? { '--eth-dp-hover-bg': customColors.hoverBg } : {}),
+    ...(customColors?.hoverText ? { '--eth-dp-hover-text': customColors.hoverText } : {}),
+    ...(customColors?.selectedHoverText ? { '--eth-dp-selected-hover-text': customColors.selectedHoverText } : {}),
+    ...(customColors?.disabledText ? { '--eth-dp-disabled-text': customColors.disabledText } : {}),
+    ...(customColors?.monthHeader ? { '--eth-dp-month-header': customColors.monthHeader } : {}),
+    ...(customColors?.saveBtnBg ? { '--eth-dp-save-bg': customColors.saveBtnBg } : {}),
+    ...(customColors?.saveBtnText ? { '--eth-dp-save-text': customColors.saveBtnText } : {}),
+    ...(customColors?.cancelBtnBg ? { '--eth-dp-cancel-bg': customColors.cancelBtnBg } : {}),
+    ...(customColors?.cancelBtnText ? { '--eth-dp-cancel-text': customColors.cancelBtnText } : {}),
+    ...(customColors?.todayBtnBg ? { '--eth-dp-today-bg': customColors.todayBtnBg } : {}),
+    ...(customColors?.todayBtnText ? { '--eth-dp-today-text': customColors.todayBtnText } : {}),
+    ...(customColors?.inRangeBg ? { '--eth-dp-in-range-bg': customColors.inRangeBg } : {}),
+    ...(customColors?.inputBg ? { '--eth-dp-input-bg': customColors.inputBg } : {}),
+    ...(customColors?.inputBorder ? { '--eth-dp-input-border': customColors.inputBorder } : {}),
+    ...(customColors?.inputFocusBorder ? { '--eth-dp-input-focus-border': customColors.inputFocusBorder } : {}),
+    ...(customColors?.todayIndicator ? { '--eth-dp-today-indicator': customColors.todayIndicator } : {}),
+} as React.CSSProperties);
 
 export interface AmharicDatePickerProps {
     value?: DatePickerValue;
@@ -1013,27 +1036,7 @@ export const AmharicDatePicker: React.FC<AmharicDatePickerProps> = (props) => {
         ? Boolean(currentStartDate || currentEndDate)
         : Boolean(currentDate);
 
-    const customStyles = {
-        ...(primaryColor ? { '--eth-dp-primary': primaryColor } : {}),
-        ...(customColors?.text ? { '--eth-dp-text': customColors.text } : {}),
-        ...(customColors?.selectedText ? { '--eth-dp-selected-text': customColors.selectedText } : {}),
-        ...(customColors?.hoverBg ? { '--eth-dp-hover-bg': customColors.hoverBg } : {}),
-        ...(customColors?.hoverText ? { '--eth-dp-hover-text': customColors.hoverText } : {}),
-        ...(customColors?.selectedHoverText ? { '--eth-dp-selected-hover-text': customColors.selectedHoverText } : {}),
-        ...(customColors?.disabledText ? { '--eth-dp-disabled-text': customColors.disabledText } : {}),
-        ...(customColors?.monthHeader ? { '--eth-dp-month-header': customColors.monthHeader } : {}),
-        ...(customColors?.saveBtnBg ? { '--eth-dp-save-bg': customColors.saveBtnBg } : {}),
-        ...(customColors?.saveBtnText ? { '--eth-dp-save-text': customColors.saveBtnText } : {}),
-        ...(customColors?.cancelBtnBg ? { '--eth-dp-cancel-bg': customColors.cancelBtnBg } : {}),
-        ...(customColors?.cancelBtnText ? { '--eth-dp-cancel-text': customColors.cancelBtnText } : {}),
-        ...(customColors?.todayBtnBg ? { '--eth-dp-today-bg': customColors.todayBtnBg } : {}),
-        ...(customColors?.todayBtnText ? { '--eth-dp-today-text': customColors.todayBtnText } : {}),
-        ...(customColors?.inRangeBg ? { '--eth-dp-in-range-bg': customColors.inRangeBg } : {}),
-        ...(customColors?.inputBg ? { '--eth-dp-input-bg': customColors.inputBg } : {}),
-        ...(customColors?.inputBorder ? { '--eth-dp-input-border': customColors.inputBorder } : {}),
-        ...(customColors?.inputFocusBorder ? { '--eth-dp-input-focus-border': customColors.inputFocusBorder } : {}),
-        ...(customColors?.todayIndicator ? { '--eth-dp-today-indicator': customColors.todayIndicator } : {}),
-    } as React.CSSProperties;
+    const customStyles = themeVariables(primaryColor, customColors);
 
     // Hour : minute : period selectors for one date. With hourCycle 24 (Gregorian only) a single
     // 00–23 hour select replaces hour + AM/PM; the value is still stored as 12h + ampm.

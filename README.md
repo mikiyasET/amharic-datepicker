@@ -10,6 +10,10 @@ A modern, highly customizable, and beautiful React component for selecting Amhar
 
 ## What's New 🚀
 
+- **Time-only picker (`AmharicTimePicker`):** choose a time without a date, on the Ethiopian or the Gregorian clock, in any theme. See [Picking Only a Time](#13-picking-only-a-time).
+
+## v1.4
+
 - **Calendar switch (`showCalendarSwitch`):** an optional Ethiopian / Gregorian switch in the popup, so users choose the calendar they read. The selected day and time stay the same, and so does what `onChange` emits. See [Dual Calendar](#7-dual-calendar-ethiopian--gregorian).
 - **A better time row:** hour and minute selectors that fill the popup's width, and a toggle for ቀን / ማታ or AM / PM.
 
@@ -298,6 +302,41 @@ Supports modern Dark Mode out of the box and full custom theme tokens:
   }}
 />
 ```
+
+---
+
+### 13. Picking Only a Time
+
+`AmharicTimePicker` picks a time without a date. Its value is a 24-hour `'HH:mm'` string, like `<input type="time">`, whichever clock the user sees:
+
+```tsx
+import { useState } from 'react';
+import { AmharicTimePicker } from 'amharic-datepicker';
+
+const [time, setTime] = useState<string | null>('20:00'); // shown as ምሽት 2:00
+
+<AmharicTimePicker
+  value={time}
+  onChange={setTime}
+  showCalendarSwitch   // let the user switch to AM / PM
+  dualCalendar         // also show the time on the other clock
+/>
+```
+
+Scroll or drag the wheels, click a value, or use the arrow keys. `Enter` saves and `Escape` cancels.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `value` | `'HH:mm' \| { hour, minute } \| Date \| null` | — | The time, on the 24-hour clock. Leave it out to let the picker keep its own state |
+| `onChange` | `(value: string \| null) => void` | — | Gets `'HH:mm'` on Save, or `null` when cleared |
+| `calendarType` | `'ethiopian' \| 'gregorian'` | `'ethiopian'` | The clock: ቀን / ማታ, or AM / PM |
+| `hourCycle` | `12 \| 24` | `12` | 24-hour wheel on the Gregorian clock |
+| `title` | `string` | `ሰዓት ይምረጡ` / `Select time` | Text over the time in the popup |
+| `showClockIcon` | `boolean` | `true` | Clock icon in the input |
+| `showActions` | `boolean` | `true` | Cancel / Save bar. Without it every change is emitted at once |
+| `name` | `string` | — | Adds a form field holding `'HH:mm'` |
+
+It also takes these props, which work as they do on `AmharicDatePicker`: `showCalendarSwitch`, `onCalendarTypeChange`, `dualCalendar`, `locale`, `labels`, `placeholder`, `clearable`, `theme`, `primaryColor`, `customColors`, `size`, `disabled`, `className`, `inputClassName`, `popupClassName`, `id`, `onFocus` and `onBlur`.
 
 ---
 
